@@ -1,4 +1,4 @@
-import { getHomePermalink,getPermalink, getBlogPermalink, getAsset } from './utils/permalinks';
+import { getAsset, getHomePermalink, getPermalink } from './utils/permalinks';
 
 export const headerData = {
   links: [
