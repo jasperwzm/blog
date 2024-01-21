@@ -35,8 +35,8 @@ const generatePermalink = async ({
 
   return permalink
     .split('/')
-    .map(el => trimSlash(el))
-    .filter(el => !!el)
+    .map((el) => trimSlash(el))
+    .filter((el) => !!el)
     .join('/');
 };
 
@@ -92,11 +92,11 @@ const getNormalizedPost = async (post: CollectionEntry<'post'>): Promise<Post> =
 
 const load = async function (): Promise<Array<Post>> {
   const posts = await getCollection('post');
-  const normalizedPosts = posts.map(async post => await getNormalizedPost(post));
+  const normalizedPosts = posts.map(async (post) => await getNormalizedPost(post));
 
   const results = (await Promise.all(normalizedPosts))
     .sort((a, b) => b.publishDate.valueOf() - a.publishDate.valueOf())
-    .filter(post => !post.draft);
+    .filter((post) => !post.draft);
 
   return results;
 };
@@ -174,7 +174,7 @@ export const getStaticPathsBlogList = async ({ paginate }: { paginate: PaginateF
 /** */
 export const getStaticPathsBlogPost = async () => {
   if (!isBlogEnabled || !isBlogPostRouteEnabled) return [];
-  return (await fetchPosts()).flatMap(post => ({
+  return (await fetchPosts()).flatMap((post) => ({
     params: {
       blog: post.permalink,
     },
@@ -188,13 +188,13 @@ export const getStaticPathsBlogCategory = async ({ paginate }: { paginate: Pagin
 
   const posts = await fetchPosts();
   const categories = new Set<string>();
-  posts.map(post => {
+  posts.map((post) => {
     typeof post.category === 'string' && categories.add(post.category.toLowerCase());
   });
 
-  return Array.from(categories).flatMap(category =>
+  return Array.from(categories).flatMap((category) =>
     paginate(
-      posts.filter(post => typeof post.category === 'string' && category === post.category.toLowerCase()),
+      posts.filter((post) => typeof post.category === 'string' && category === post.category.toLowerCase()),
       {
         params: { category: category, blog: CATEGORY_BASE || undefined },
         pageSize: blogPostsPerPage,
@@ -210,13 +210,13 @@ export const getStaticPathsBlogTag = async ({ paginate }: { paginate: PaginateFu
 
   const posts = await fetchPosts();
   const tags = new Set<string>();
-  posts.map(post => {
-    Array.isArray(post.tags) && post.tags.map(tag => tags.add(tag.toLowerCase()));
+  posts.map((post) => {
+    Array.isArray(post.tags) && post.tags.map((tag) => tags.add(tag.toLowerCase()));
   });
 
-  return Array.from(tags).flatMap(tag =>
+  return Array.from(tags).flatMap((tag) =>
     paginate(
-      posts.filter(post => Array.isArray(post.tags) && post.tags.find(elem => elem.toLowerCase() === tag)),
+      posts.filter((post) => Array.isArray(post.tags) && post.tags.find((elem) => elem.toLowerCase() === tag)),
       {
         params: { tag: tag, blog: TAG_BASE || undefined },
         pageSize: blogPostsPerPage,
