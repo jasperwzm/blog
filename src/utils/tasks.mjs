@@ -22,7 +22,7 @@ const tasksIntegration = () => {
 
           const hasIntegration =
             Array.isArray(config?.integrations) &&
-            config.integrations?.find((e) => e?.name === '@astrojs/sitemap') !== undefined;
+            config.integrations?.find(e => e?.name === '@astrojs/sitemap') !== undefined;
           const sitemapExists = fs.existsSync(sitemapFile);
 
           if (hasIntegration && sitemapExists) {

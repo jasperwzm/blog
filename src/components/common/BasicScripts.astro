@@ -34,8 +34,8 @@ import { UI } from '~/utils/config';
   function attachEvent(selector, event, fn) {
     const matches = typeof selector === 'string' ? document.querySelectorAll(selector) : selector;
     if (matches && matches.length) {
-      matches.forEach((elem) => {
-        elem.addEventListener(event, (e) => fn(e, elem), false);
+      matches.forEach(elem => {
+        elem.addEventListener(event, e => fn(e, elem), false);
       });
     }
   }
