@@ -1,4 +1,4 @@
-import { getAsset, getHomePermalink, getPermalink } from './utils/permalinks';
+import { getAsset, getBlogPermalink, getHomePermalink, getPermalink } from './utils/permalinks';
 
 export const headerData = {
   links: [
@@ -124,13 +124,17 @@ export const headerData = {
         // 技术、翻译、摄影、随笔、书籍、旅游
         {
           text: 'blog',
-          href: getPermalink('/homes/saas'),
+          href: getBlogPermalink(),
         },
         {
           text: 'translation',
           href: getPermalink('/homes/startup'),
         },
       ],
+    },
+    {
+      text: '知识库',
+      href: '#',
     },
     {
       text: '工具集',
@@ -203,3 +207,5 @@ export const footerData = {
     Made by <a class="text-blue-600 hover:underline dark:text-gray-200" href="https://onwidget.com/"> onWidget</a> · All rights reserved.
   `,
 };
+
+export const GithubLink = 'https://github.com/pywuziming?tab=repositories';
