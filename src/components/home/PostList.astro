@@ -1,0 +1,36 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+import { categoryByName, formatDate } from '~/utils/taxonomy';
+
+export interface Props {
+  posts: CollectionEntry<'post'>[];
+  showExcerpt?: boolean;
+}
+
+const { posts, showExcerpt = true } = Astro.props;
+---
+
+<ul class='post-list'>
+  {
+    posts.map((post) => {
+      const cat = categoryByName(post.data.category);
+      return (
+        <li class='post-row'>
+          <a class='post-row-link' href={`/post/${post.slug}`}>
+            <span class='topic-stamp' aria-hidden='true'>
+              {cat?.stamp ?? '记'}
+            </span>
+            <span class='post-row-copy'>
+              <span class='post-row-title'>{post.data.title}</span>
+              {showExcerpt && post.data.excerpt && <span class='post-row-excerpt'>{post.data.excerpt}</span>}
+            </span>
+            <time class='post-row-date' datetime={post.data.publishDate.toISOString()}>
+              {formatDate(post.data.publishDate)}
+            </time>
+          </a>
+        </li>
+      );
+    })
+  }
+</ul>

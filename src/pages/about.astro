@@ -1,0 +1,85 @@
+---
+import FrameLayout from '~/layouts/FrameLayout.astro';
+
+const metadata = {
+  title: '关于',
+  description: '关于 Jasper 和这间秘密小屋。',
+};
+
+const skills = ['TypeScript', 'JavaScript', 'Node.js', 'Astro', 'React', 'Git', 'MySQL', 'Linux'];
+
+const timeline = [
+   {
+    date: '2021',
+    body: '以实习生身份加入路客、腾讯微保，开始了软件工程师的职业生涯。',
+  },
+  {
+    date: '2022',
+    body: '大学毕业，成为腾讯微保的正式员工，开始独立负责项目。',
+  },
+  {
+    date: '2023',
+    body: '加入了希音，开始了新的工作和生活。',
+  },
+  {
+    date: '2026',
+    body: '搭起这间秘密小屋，把学习和生活都搬了进来。',
+  },
+];
+---
+
+<FrameLayout metadata={metadata}>
+  <header class='page-head'>
+    <h1 class='page-title'>关于</h1>
+  </header>
+
+  <section class='section-block' aria-labelledby='about-intro'>
+    <h2 class='section-title' id='about-intro'>我是 Jasper</h2>
+    <p class='about-lead'>
+      一名软件工程师。白天和需求、代码、bug 打交道，晚上喜欢把学到的东西写清楚，也记下生活里小小的闪光。
+      这间小屋就是我的笔记本——不追热点，不赶进度，想到什么写什么。
+    </p>
+    <ul class='skill-list' aria-label='常用的技术'>
+      {skills.map((skill) => <li class='skill-chip'>{skill}</li>)}
+    </ul>
+  </section>
+
+  <section class='section-block' aria-labelledby='about-timeline'>
+    <h2 class='section-title' id='about-timeline'>走过的路</h2>
+    <ul class='timeline'>
+      {
+        timeline.map((item) => (
+          <li>
+            <span class='timeline-date'>{item.date}</span>
+            <p class='timeline-body'>{item.body}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class='section-block' aria-labelledby='about-contact'>
+    <h2 class='section-title' id='about-contact'>找到我</h2>
+    <ul class='contact-list'>
+      <li>
+        <span class='contact-name'>GitHub</span>
+        <span class='contact-value'>
+          <a href='https://github.com/jasperwzm'>github.com/jasperwzm</a>
+        </span>
+      </li>
+      <li>
+        <span class='contact-name'>邮箱</span>
+        <span class='contact-value'>
+          <a href='mailto:1445031423@qq.com'>1445031423@qq.com</a>
+        </span>
+      </li>
+      <li>
+        <span class='contact-name'>订阅</span>
+        <span class='contact-value'>
+          <a href='/rss.xml'>RSS · /rss.xml</a>
+        </span>
+      </li>
+    </ul>
+    <p class='page-lead'>（联系方式是占位符，换成你自己的就好。）</p>
+  </section>
+</FrameLayout>

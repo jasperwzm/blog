@@ -1,0 +1,46 @@
+---
+import { getCollection } from 'astro:content';
+
+import FrameLayout from '~/layouts/FrameLayout.astro';
+import PostList from '~/components/home/PostList.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('post', ({ data }) => !data.draft);
+  const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
+  return tags.map((tag) => ({ params: { tag } }));
+}
+
+const { tag } = Astro.params;
+
+const posts = (await getCollection('post', ({ data }) => !data.draft && data.tags.includes(tag ?? ''))).sort(
+  (a, b) => b.data.publishDate.getTime() - a.data.publishDate.getTime()
+);
+
+const metadata = {
+  title: `标签：${tag}`,
+  description: `带 #${tag} 标签的手记。`,
+};
+---
+
+<FrameLayout metadata={metadata}>
+  <header class='page-head'>
+    <a class='text-link back-link' href='/post'>
+      <svg
+        viewBox='0 0 24 24'
+        fill='none'
+        stroke='currentColor'
+        stroke-width='1.9'
+        stroke-linecap='round'
+        stroke-linejoin='round'
+        aria-hidden='true'
+      >
+        <path d='M5 12h14M13 6l6 6-6 6'></path>
+      </svg>
+      回到手记
+    </a>
+    <h1 class='page-title'># {tag}</h1>
+    <p class='page-lead'>带这个标签的手记都在这里。</p>
+  </header>
+
+  {posts.length > 0 ? <PostList posts={posts} /> : <p class='empty-note'>这个标签下还没有手记。</p>}
+</FrameLayout>

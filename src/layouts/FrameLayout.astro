@@ -1,0 +1,146 @@
+---
+import '~/assets/styles/frame.css';
+
+import Layout from '~/layouts/Layout.astro';
+
+import type { MetaData as MetaDataType } from '~/types';
+
+export interface Props {
+  metadata?: MetaDataType;
+}
+
+const { metadata = {} } = Astro.props;
+
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const isHome = path === '/';
+const isNotes = path.startsWith('/post') || path.startsWith('/category') || path.startsWith('/tag');
+const isAbout = path === '/about';
+
+const year = new Date().getFullYear();
+
+const nav = [
+  { label: '小屋', href: '/', active: isHome },
+  { label: '手记', href: '/post', active: isNotes },
+  { label: '关于', href: '/about', active: isAbout },
+];
+---
+
+<Layout metadata={metadata}>
+  <div class='home-stage' id='top'>
+    <div class='home-frame'>
+      <header class='site-head'>
+        <a class='brand' href='/' aria-label='Jasper 的秘密小屋，回到首页'>
+          <svg
+            class='brand-mark'
+            viewBox='0 0 32 32'
+            fill='none'
+            stroke='currentColor'
+            stroke-width='1.9'
+            stroke-linecap='round'
+            stroke-linejoin='round'
+            aria-hidden='true'
+          >
+            <path d='M4.8 15 16 5.4 27.2 15'></path>
+            <path d='M7.6 12.9V26h16.8V12.9'></path>
+            <path d='M12.8 26v-6.1a3.2 3.2 0 0 1 6.4 0V26'></path>
+          </svg>
+          <span class='brand-word'>
+            <span class='brand-name'>Jasper</span>
+            <span class='brand-cn'>的秘密小屋</span>
+          </span>
+        </a>
+
+        <nav class='primary-nav' aria-label='主导航'>
+          {
+            nav.map((item) => (
+              <a class='nav-link' href={item.href} aria-current={item.active ? 'page' : undefined}>
+                {item.label}
+              </a>
+            ))
+          }
+        </nav>
+
+        <button class='lamp-toggle' type='button' data-lamp-toggle>
+          <svg
+            class='lamp-icon icon-moon'
+            viewBox='0 0 24 24'
+            fill='none'
+            stroke='currentColor'
+            stroke-width='1.8'
+            stroke-linecap='round'
+            stroke-linejoin='round'
+            aria-hidden='true'
+          >
+            <path d='M20.5 14.2A8.7 8.7 0 0 1 9.8 3.5 8.8 8.8 0 1 0 20.5 14.2Z'></path>
+          </svg>
+          <svg
+            class='lamp-icon icon-sun'
+            viewBox='0 0 24 24'
+            fill='none'
+            stroke='currentColor'
+            stroke-width='1.8'
+            stroke-linecap='round'
+            stroke-linejoin='round'
+            aria-hidden='true'
+          >
+            <circle cx='12' cy='12' r='4'></circle>
+            <path d='M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2 12h2.2M19.8 12H22M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56'>
+            </path>
+          </svg>
+          <span class='lamp-off'>关灯</span>
+          <span class='lamp-on'>开灯</span>
+        </button>
+      </header>
+
+      <main class='home-main' data-frame-main>
+        <div class='main-inner'>
+          <slot />
+        </div>
+      </main>
+
+      <footer class='site-foot'>
+        <p class='foot-copy'>© {year} Jasper · 秘密小屋</p>
+        <p class='foot-motto'>分享学习，记录生活</p>
+        <a class='to-top' href='#top' data-to-top>
+          回到上面
+          <svg
+            viewBox='0 0 24 24'
+            fill='none'
+            stroke='currentColor'
+            stroke-width='1.9'
+            stroke-linecap='round'
+            stroke-linejoin='round'
+            aria-hidden='true'
+          >
+            <path d='M12 20V5M6 11l6-6 6 6'></path>
+          </svg>
+        </a>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    const root = document.documentElement;
+    const lampToggle = document.querySelector<HTMLButtonElement>('[data-lamp-toggle]');
+    const frameMain = document.querySelector<HTMLElement>('[data-frame-main]');
+    const toTop = document.querySelector<HTMLAnchorElement>('[data-to-top]');
+
+    lampToggle?.addEventListener('click', () => {
+      const isDark = !root.classList.contains('dark');
+      root.classList.toggle('dark', isDark);
+      root.style.colorScheme = isDark ? 'dark' : 'light';
+
+      try {
+        localStorage.theme = isDark ? 'dark' : 'light';
+      } catch {
+        // The light still works when storage is unavailable.
+      }
+    });
+
+    // 「回到上面」滚动的是框内的滚动容器，而不是整页。
+    toTop?.addEventListener('click', (event) => {
+      event.preventDefault();
+      frameMain?.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+</Layout>
