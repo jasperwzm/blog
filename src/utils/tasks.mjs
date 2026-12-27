@@ -27,7 +27,9 @@ const tasksIntegration = () => {
 
           if (hasIntegration && sitemapExists) {
             const robotsTxt = fs.readFileSync(robotsTxtFile, { encoding: 'utf8', flags: 'a+' });
-            const sitemapUrl = new URL(sitemapName, String(new URL(config.base, config.site)));
+            const siteUrl = new URL(config.base || '/', config.site);
+            if (!siteUrl.pathname.endsWith('/')) siteUrl.pathname += '/';
+            const sitemapUrl = new URL(sitemapName, siteUrl);
             const pattern = /^Sitemap:(.*)$/m;
 
             if (!pattern.test(robotsTxt)) {
