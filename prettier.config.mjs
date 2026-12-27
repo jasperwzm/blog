@@ -1,5 +1,7 @@
+import * as prettierPluginAstro from 'prettier-plugin-astro';
+
 /** @type {import('prettier').Config} */
-module.exports = {
+export default {
   printWidth: 120,
   semi: true,
   singleQuote: true,
@@ -12,11 +14,7 @@ module.exports = {
   proseWrap: 'preserve',
   bracketSpacing: true,
 
-  eslintIntegration: false,
-  stylelintIntegration: false,
-  tslintIntegration: false,
-
-  plugins: [require.resolve('prettier-plugin-astro')],
+  plugins: [prettierPluginAstro],
 
   overrides: [{ files: '*.astro', options: { parser: 'astro' } }],
 };

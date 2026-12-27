@@ -1,11 +1,11 @@
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-import { defineConfig, squooshImageService } from 'astro/config';
+import { defineConfig } from 'astro/config';
 
 import sitemap from '@astrojs/sitemap';
-import tailwind from '@astrojs/tailwind';
 import partytown from '@astrojs/partytown';
+import tailwindcss from '@tailwindcss/vite';
 import tasks from './src/utils/tasks';
 
 import { ANALYTICS, SITE } from './src/utils/config.ts';
@@ -27,9 +27,6 @@ export default defineConfig({
   output: 'static',
 
   integrations: [
-    tailwind({
-      applyBaseStyles: false,
-    }),
     sitemap(),
 
     ...whenExternalScripts(() =>
@@ -41,11 +38,8 @@ export default defineConfig({
     tasks(),
   ],
 
-  image: {
-    service: squooshImageService(),
-  },
-
   vite: {
+    plugins: [tailwindcss()],
     resolve: {
       alias: {
         '~': path.resolve(__dirname, './src'),

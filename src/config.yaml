@@ -1,7 +1,7 @@
 site:
   name: Jasper Wu
   site: 'https://example.com' # 正式域名；GitHub Pages 部署时由 DEPLOY_SITE_URL 覆盖
-  base: '/'
+  base: '/blog'
   trailingSlash: false
 
 # Default SEO metadata

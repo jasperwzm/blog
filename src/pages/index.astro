@@ -4,6 +4,7 @@ import { getCollection } from 'astro:content';
 import FrameLayout from '~/layouts/FrameLayout.astro';
 import CabinScene from '~/components/home/CabinScene.astro';
 import PostList from '~/components/home/PostList.astro';
+import { href } from '~/utils/links';
 
 const metadata = {
   title: 'Jasper 的秘密小屋',
@@ -30,13 +31,15 @@ const recent = posts.slice(0, 2);
               fill='none'
               stroke='currentColor'
               stroke-width='5'
-              stroke-linecap='round'></path>
+              stroke-linecap='round'
+            ></path>
           </svg>
         </span>
       </h1>
 
       <p class='hero-lead'>
-        我是 <strong>Jasper</strong>，一名软件工程师。这里分享学习，也记录生活。比如一些正在弄懂的事，一些不想忘记的瞬间。
+        我是 <strong>Jasper</strong>
+        ，一名软件工程师。这里分享学习，也记录生活。比如一些正在弄懂的事，一些不想忘记的瞬间。
       </p>
 
       <p class='hero-note'>
@@ -52,7 +55,8 @@ const recent = posts.slice(0, 2);
         <svg class='caption-star' viewBox='0 0 16 16' aria-hidden='true'>
           <path
             d='M8 1c.3 4.2 2.8 6.7 7 7-4.2.3-6.7 2.8-7 7-.3-4.2-2.8-6.7-7-7 4.2-.3 6.7-2.8 7-7Z'
-            fill='currentColor'></path>
+            fill='currentColor'
+          ></path>
         </svg>
         <span>有一盏灯，为你留着。</span>
       </figcaption>
@@ -61,32 +65,27 @@ const recent = posts.slice(0, 2);
 
   <div class='home-lower'>
     <section class='notes' aria-labelledby='recent-title'>
-      <div class="flex justify-between items-center">
-        <h2 class='section-title' id='recent-title'>最近的手记</h2>
-        <a class='text-link' href='/post'>
-        全部手记
-        <svg
-          viewBox='0 0 24 24'
-          fill='none'
-          stroke='currentColor'
-          stroke-width='1.9'
-          stroke-linecap='round'
-          stroke-linejoin='round'
-          aria-hidden='true'
-        >
-          <path d='M5 12h14M13 6l6 6-6 6'></path>
-        </svg>
-      </a>
+      <div class='flex justify-between items-center'>
+        <h2 class='section-title' id='recent-title'>
+          最近的手记
+        </h2>
+        <a class='text-link' href={href('/post')}>
+          全部手记
+          <svg
+            viewBox='0 0 24 24'
+            fill='none'
+            stroke='currentColor'
+            stroke-width='1.9'
+            stroke-linecap='round'
+            stroke-linejoin='round'
+            aria-hidden='true'
+          >
+            <path d='M5 12h14M13 6l6 6-6 6'></path>
+          </svg>
+        </a>
       </div>
-      {
-        recent.length > 0 ? (
-          <PostList posts={recent} />
-        ) : (
-          <p class='empty-note'>刚搬进来，手记还在路上。</p>
-        )
-      }
+      {recent.length > 0 ? <PostList posts={recent} /> : <p class='empty-note'>刚搬进来，手记还在路上。</p>}
     </section>
-
   </div>
 </FrameLayout>
 

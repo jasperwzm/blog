@@ -3,11 +3,12 @@ import { getCollection } from 'astro:content';
 
 import FrameLayout from '~/layouts/FrameLayout.astro';
 import PostList from '~/components/home/PostList.astro';
+import { href } from '~/utils/links';
 
 export async function getStaticPaths() {
   const posts = await getCollection('post', ({ data }) => !data.draft);
-  const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
-  return tags.map((tag) => ({ params: { tag } }));
+  const tags = [...new Set(posts.flatMap(post => post.data.tags))];
+  return tags.map(tag => ({ params: { tag } }));
 }
 
 const { tag } = Astro.params;
@@ -24,7 +25,7 @@ const metadata = {
 
 <FrameLayout metadata={metadata}>
   <header class='page-head'>
-    <a class='text-link back-link' href='/post'>
+    <a class='text-link back-link' href={href('/post')}>
       <svg
         viewBox='0 0 24 24'
         fill='none'

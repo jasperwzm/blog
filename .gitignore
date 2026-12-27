@@ -22,3 +22,6 @@ pnpm-debug.log*
 package-lock.json
 
 .astro
+
+# pnpm 本地内容仓库（沙箱环境产物）
+.pnpm-store/

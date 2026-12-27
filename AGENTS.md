@@ -1,140 +1,80 @@
 # AI 项目协作说明
 
-本仓库是 **Jasper Wu** 的个人网站和博客项目。项目基于 AstroWind 模板初始化，但当前方向是个人站：用于分享学习笔记、记录生活。修改时请保持这个个人站定位，除非用户明确要求，否则不要重新引入通用的 AstroWind 营销文案。
+本仓库是 **Jasper Wu** 的个人网站和博客项目（站名「Jasper 的秘密小屋」）。它从 AstroWind 模板起步，但已改造成个人站：方框式布局的多页面静态博客。修改时请保持这个个人站定位和现有设计语言，除非用户明确要求，否则不要重新引入 AstroWind 的营销文案、组件或页面。
 
 ## 项目概览
 
-- 框架：Astro 4.x
-- 样式：Tailwind CSS
-- 内容：Astro Content Collections，文章使用 Markdown/MDX
-- 输出：静态站点，见 `astro.config.mjs` 中的 `output: 'static'`
-- 包管理器：优先使用 pnpm，因为仓库中存在 `pnpm-lock.yaml`
-- Node 版本要求：`>=18.14.1`
+- 框架：Astro 7（`output: 'static'`）
+- 样式：Tailwind CSS 4（`@tailwindcss/vite` 插件按需生成，**没有** tailwind.config 文件）+ 手写全局样式 `src/assets/styles/frame.css`
+- 内容：Astro Content Collections（`src/content.config.ts`，glob loader），文章在 `src/content/post/*.md`
+- 质量工具：ESLint 10（flat config：`eslint.config.mjs`）+ Prettier 3（`prettier.config.mjs`）
+- 包管理器：pnpm（有 `pnpm-lock.yaml`，不要换管理器或删锁文件）
+- Node：`>=22.23.4`（见 `package.json` engines，Astro 7 的要求）
+- 部署：GitHub Pages（`.github/workflows/deploy.yml`），站点子路径 `base: '/blog'`
 
 ## 常用命令
 
 - 安装依赖：`pnpm install`
-- 启动开发服务器：`pnpm dev`
-- 构建静态站点：`pnpm build`
-- 预览生产构建：`pnpm preview`
-- 格式化：`pnpm format`
-- ESLint 检查：`pnpm lint:eslint`
+- 开发：`pnpm dev`
+- 构建：`pnpm build`
+- 本地预览：`pnpm preview` —— 地址**带 `/blog` 前缀**，以 astro 输出的 `http://localhost:PORT/blog` 为准。注意：本机 4321/4322 端口可能被其他进程占用，`127.0.0.1` 与 `localhost` 可能解析到不同进程，优先用输出里的 localhost 地址。
+- 格式化：`pnpm format`（或对单个文件 `npx prettier --write <file>`）
+- Lint：`pnpm lint:eslint`
 
-如果本地没有 pnpm，可以使用 `package.json` 中等价的 npm scripts；但除非用户明确要求，不要改用其他包管理器，也不要随意新增或替换锁文件。
+## 设计约定（改布局/脚本前必读）
+
+1. **方框外壳**：所有页面共享 `src/layouts/FrameLayout.astro`（页头导航、开关灯、页脚）与外层方框。内容在方框内部滚动：`.home-main` 是唯一滚动容器（`overflow-x: clip; overflow-y: auto`），方框永远完整保留在视口内。
+2. **顶部区域一致性**：页头位置和内容起始偏移必须在所有页面一致。`.home-frame` / `.main-inner` 的内边距与媒体查询**只允许写在 `frame.css`**，不要写进单页样式；页面内容一律顶部对齐（`justify-content: flex-start`）。
+3. **站内链接**：一律用 `href()`（`src/utils/links.ts`）补 `/blog` 前缀——`href('/post')` → `/blog/post`，不要手写绝对路径。分类/标签链接用 `src/utils/taxonomy.ts` 的 `categoryHref` / `tagHref` / `formatDate`。
+4. **页面脚本与 ClientRouter**：`Layout.astro` 启用了 `<ClientRouter />`（多页瞬时切换，整页无刷新）。模块 `<script>` 只在首次加载执行一次：绑定**换页后新节点**的事件必须包在 `document.addEventListener('astro:page-load', ...)` 里（FrameLayout 的开关灯/回顶、文章页 TOC 滚动监听都是这个模式）；换页后恢复 `localStorage` 主题用 `astro:after-swap`。新写脚本请沿用这两个事件，否则换页后会失效。
+5. **样式分层**：全站共享样式与设计 token（`--wall/--paper/--ink/--accent` 等，`.dark` 下整体切换）在 `src/assets/styles/frame.css`；首页专属样式写在 `src/pages/index.astro` 的 `<style is:global>`；Tailwind 工具类可用但保持克制。
+6. **代码高亮**：Markdown 代码块用 Astro 内置 Shiki，无需配置。
+7. **字体**：自托管子集在 `src/assets/fonts/`（共约 50KB），标题字与品牌字已在 `Layout.astro` 预加载；新增字体沿用 `@font-face` + `<link rel="preload">` 的方式。
 
 ## 重要文件和目录
 
-- `src/config.yaml`：站点核心配置，包括站点名称、正式域名、SEO 默认值、博客路径、分析工具、主题和 UI token。
-- `src/navigation.js`：页头、页脚导航和社交链接。
-- `src/pages/`：路由页面。博客动态路由位于 `src/pages/[...blog]/`。
-- `src/pages/index.astro`：当前根首页，仍保留较多 AstroWind 模板内容。
-- `src/pages/homes/`：AstroWind 保留下来的备用首页示例，包括 `personal.astro`。
-- `src/content/post/`：博客文章目录，支持 Markdown/MDX。
-- `src/content/config.ts`：文章内容集合的 frontmatter schema。
-- `src/components/`：可复用 Astro 组件，按 `widgets`、`blog`、`common`、`ui` 分组。
-- `src/layouts/`：基础布局、页面布局、Markdown 布局和落地页布局。
-- `src/utils/`：配置加载、博客处理、永久链接、图片处理和构建任务等工具。
-- `public/decapcms/config.yml`：Decap CMS 的文章编辑配置。
-- `astro.config.mjs`：Astro 集成和构建配置。
+- `src/config.yaml`：站点名、`site.site`（正式域名，本地是占位符；CI 构建时由 `DEPLOY_SITE_URL` 覆盖）、`site.base`（`/blog`，CI 由 `DEPLOY_BASE_PATH` 覆盖）、SEO 默认值、i18n（zh-CN）
+- `src/content.config.ts`：文章集合 schema（`category` 枚举：`学习笔记` / `生活随笔`）
+- `src/content/post/`：Markdown 文章（文件名即 URL slug，小写连字符）
+- `src/layouts/FrameLayout.astro`：方框外壳、导航当前页高亮、开关灯与回顶脚本
+- `src/layouts/Layout.astro`：`<head>`（ClientRouter、字体预加载、主题初始化、SEO 组件）
+- `src/assets/styles/frame.css`：全站共享样式（方框、框内滚动、列表、正文排版、文章 TOC、关于页）
+- `src/utils/links.ts`：`BASE` 与 `href()` 链接前缀
+- `src/utils/taxonomy.ts`：分类体系（学习笔记/study、生活随笔/life）与归档链接
+- `src/components/home/CabinScene.astro`：首页小屋 SVG 插画（固定配色，深浅色通用）
+- `src/components/home/PostList.astro`：手记列表组件
+- `src/pages/`：`/`（首页）、`/post`（手记列表）、`/post/[slug]`（文章详情，右侧「本篇导航」TOC）、`/category/[category]`、`/tag/[tag]`、`/about`、`/rss.xml`
+- `public/`：robots.txt 等静态资源；`dist/` 为构建产物（git 忽略）
 
 ## 内容规则
 
-博客文章放在 `src/content/post/`。
-
-推荐 frontmatter 示例：
+frontmatter 必需 `title`；常用可选 `excerpt`、`publishDate`、`updateDate`、`draft`、`category`、`tags`、`author`。`category` 只能是 `学习笔记` 或 `生活随笔`（schema 枚举，写错构建直接失败）。
 
 ```yaml
-title: "文章标题"
-excerpt: "文章摘要"
-publishDate: 2025-05-24
-updateDate: 2025-05-25
-draft: false
-image: "~/assets/images/example.jpg"
-category: "分类名称"
+title: '文章标题'
+excerpt: '文章摘要'
+publishDate: 2026-12-28
+category: '学习笔记'
 tags:
   - astro
-  - blog
-author: "Jasper Wu"
+author: 'Jasper'
 ```
 
-schema 必需字段：
-
-- `title`
-
-常用可选字段：
-
-- `excerpt`
-- `publishDate`
-- `updateDate`
-- `draft`
-- `image`
-- `category`
-- `tags`
-- `author`
-- `metadata`
-
-根据现有文件风格选择 Markdown 或 MDX。图片路径尽量保持项目现有约定，源码图片通常使用 `~/assets/images/...`。
-
-## 路由和永久链接
-
-博客路由在 `src/config.yaml` 的 `apps.blog` 下配置。
-
-当前关键配置：
-
-- 博客列表路径：`/blog`
-- 分类路径：`/category/[category]`
-- 标签路径：`/tag/[tag]`
-- 文章永久链接模式：`/%slug%`
-
-在组件中生成链接时，优先使用 `src/utils/permalinks.ts` 中的工具函数，避免手写最终 URL。
-
-## 样式和组件约定
-
-- 遵循现有 Astro 组件风格：文件顶部是 frontmatter 脚本块，之后是模板 markup。
-- 从 `src` 导入模块时使用 `~` alias。
-- 新增 UI 前，优先复用 `src/components/widgets`、`src/components/ui`、`src/components/common` 中已有组件。
-- Tailwind class 写法尽量和周围文件保持一致。
-- 项目使用 `astro-icon`，包含 Tabler 图标和部分 Flat Color Icons。新增图标时优先使用现有的 `tabler:*` 图标名。
-- 除非用户要求，不要做大范围视觉重构。项目正处于从 AstroWind 模板向个人站改造的过程中，局部、明确的修改更合适。
-
-## 个人站方向
-
-README 中描述该站点为：
-
-- Jasper Wu
-- 分享学习
-- 记录生活
-- 基于 Astro 4.x 构建
-- 使用 AstroWind 初始化
-
-替换模板内容时，优先使用适合个人博客的中文或中英双语文案。特别留意以下位置仍可能有 AstroWind 默认内容：
-
-- `src/pages/index.astro`
-- `src/pages/homes/*.astro`
-- `src/navigation.js`
-- `src/config.yaml`
-- 页脚文案和社交链接
-- SEO 标题、描述和 Open Graph 元数据
-
-不要默认认为所有 demo 页面都应该出现在生产导航中。`homes` 和 `landing` 下的一些页面可能只是保留作参考。
+新文章：在 `src/content/post/` 直接新建 `.md` 即可，无需注册路由。
 
 ## 验证方式
 
-根据改动范围运行最小但有效的验证：
-
-- 内容或 frontmatter 改动：`pnpm build`
-- 组件或布局改动：`pnpm build`
-- 仅格式化相关改动：必要时运行 `pnpm format`
-- JavaScript、TypeScript 或 Astro 逻辑改动：`pnpm lint:eslint` 和 `pnpm build`
-
-如果因为本地环境限制导致命令无法运行，需要在最终回复中明确说明。
+- 内容或样式改动：`pnpm build`
+- JS/TS/Astro 逻辑改动：`pnpm lint:eslint` + `pnpm build`
+- 涉及布局、导航、页面脚本的改动：构建后 `pnpm preview` 目检——方框完整、框内滚动、导航高亮、页面切换无顶部抖动、无横向滚动条、开灯状态跨页保持
+- 提交前对改过的文件跑 `npx prettier --write <files>`（`pnpm-lock.yaml`、`.pnpm-store` 已在 `.prettierignore` 中保护）
+- 因环境限制无法运行的命令，需要在最终回复中明确说明
 
 ## AI 修改守则
 
-- 修改范围保持在用户请求之内。
-- 除非用户要求清理模板，否则不要删除 demo 或模板页面。
-- 做窄范围功能修改时，不要顺手重写无关的导航、SEO 或配置。
-- 除非任务和部署有关，不要修改 `vercel.json`、`netlify.toml`、`public/_headers`。
-- 不要随意更换包管理器，也不要随意重新生成锁文件。
-- 保留用户已有改动，即使周围模板内容看起来还没整理完。
-- 优先选择清晰、直接的内容和实现，避免不必要的抽象。
+- 修改范围保持在用户请求之内；**用户会直接编辑文件，务必保留其已有改动**（改前重读文件，注意并行编辑）
+- 不要删除 demo/模板残留除非用户要求；发现死代码先报告再动手
+- 除非任务与部署有关，不要修改 `.github/workflows/deploy.yml`、`vercel.json`、`netlify.toml`、`public/_headers`
+- 包管理器固定 pnpm；升级依赖时用 `pnpm install` 更新锁文件，不要换管理器或删锁文件
+- 不要创建 git commit / push，除非用户明确要求
+- 优先选择清晰、直接的实现，避免不必要的抽象

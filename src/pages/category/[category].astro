@@ -3,10 +3,11 @@ import { getCollection } from 'astro:content';
 
 import FrameLayout from '~/layouts/FrameLayout.astro';
 import PostList from '~/components/home/PostList.astro';
+import { href } from '~/utils/links';
 import { CATEGORIES } from '~/utils/taxonomy';
 
 export async function getStaticPaths() {
-  return CATEGORIES.map((category) => ({
+  return CATEGORIES.map(category => ({
     params: { category: category.slug },
     props: { category },
   }));
@@ -26,7 +27,7 @@ const metadata = {
 
 <FrameLayout metadata={metadata}>
   <header class='page-head'>
-    <a class='text-link back-link' href='/post'>
+    <a class='text-link back-link' href={href('/post')}>
       <svg
         viewBox='0 0 24 24'
         fill='none'

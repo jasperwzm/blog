@@ -1,6 +1,7 @@
 import { getCollection } from 'astro:content';
 
 import { SITE } from '~/utils/config';
+import { BASE } from '~/utils/links';
 
 const escapeXml = (value: string): string =>
   value
@@ -15,11 +16,12 @@ export async function GET() {
     (a, b) => b.data.publishDate.getTime() - a.data.publishDate.getTime()
   );
 
-  const site = (SITE.site ?? '').replace(/\/+$/, '');
+  const origin = (SITE.site ?? '').replace(/\/+$/, '');
+  const siteUrl = (path: string) => `${origin}${BASE}${path}`;
 
   const items = posts
-    .map((post) => {
-      const url = `${site}/post/${post.slug}`;
+    .map(post => {
+      const url = siteUrl(`/post/${post.id}`);
       return `    <item>
       <title>${escapeXml(post.data.title)}</title>
       <link>${escapeXml(url)}</link>
@@ -35,10 +37,10 @@ export async function GET() {
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>${escapeXml(`${SITE.name} · 手记`)}</title>
-    <link>${escapeXml(`${site}/post`)}</link>
+    <link>${escapeXml(siteUrl('/post'))}</link>
     <description>${escapeXml('分享学习，记录生活。')}</description>
     <language>zh-CN</language>
-    <atom:link href="${escapeXml(`${site}/rss.xml`)}" rel="self" type="application/rss+xml"/>
+    <atom:link href="${escapeXml(siteUrl('/rss.xml'))}" rel="self" type="application/rss+xml"/>
 ${items}
   </channel>
 </rss>

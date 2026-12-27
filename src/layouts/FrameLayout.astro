@@ -2,6 +2,7 @@
 import '~/assets/styles/frame.css';
 
 import Layout from '~/layouts/Layout.astro';
+import { BASE, href } from '~/utils/links';
 
 import type { MetaData as MetaDataType } from '~/types';
 
@@ -11,7 +12,8 @@ export interface Props {
 
 const { metadata = {} } = Astro.props;
 
-const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const rawPath = Astro.url.pathname;
+const path = (BASE && rawPath.startsWith(BASE) ? rawPath.slice(BASE.length) : rawPath).replace(/\/+$/, '') || '/';
 const isHome = path === '/';
 const isNotes = path.startsWith('/post') || path.startsWith('/category') || path.startsWith('/tag');
 const isAbout = path === '/about';
@@ -19,9 +21,9 @@ const isAbout = path === '/about';
 const year = new Date().getFullYear();
 
 const nav = [
-  { label: '小屋', href: '/', active: isHome },
-  { label: '手记', href: '/post', active: isNotes },
-  { label: '关于', href: '/about', active: isAbout },
+  { label: '小屋', href: href('/'), active: isHome },
+  { label: '手记', href: href('/post'), active: isNotes },
+  { label: '关于', href: href('/about'), active: isAbout },
 ];
 ---
 
@@ -29,7 +31,7 @@ const nav = [
   <div class='home-stage' id='top'>
     <div class='home-frame'>
       <header class='site-head'>
-        <a class='brand' href='/' aria-label='Jasper 的秘密小屋，回到首页'>
+        <a class='brand' href={href('/')} aria-label='Jasper 的秘密小屋，回到首页'>
           <svg
             class='brand-mark'
             viewBox='0 0 32 32'
@@ -51,13 +53,11 @@ const nav = [
         </a>
 
         <nav class='primary-nav' aria-label='主导航'>
-          {
-            nav.map((item) => (
-              <a class='nav-link' href={item.href} aria-current={item.active ? 'page' : undefined}>
-                {item.label}
-              </a>
-            ))
-          }
+          {nav.map(item => (
+            <a class='nav-link' href={item.href} aria-current={item.active ? 'page' : undefined}>
+              {item.label}
+            </a>
+          ))}
         </nav>
 
         <button class='lamp-toggle' type='button' data-lamp-toggle>
@@ -84,8 +84,7 @@ const nav = [
             aria-hidden='true'
           >
             <circle cx='12' cy='12' r='4'></circle>
-            <path d='M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2 12h2.2M19.8 12H22M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56'>
-            </path>
+            <path d='M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2 12h2.2M19.8 12H22M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56'></path>
           </svg>
           <span class='lamp-off'>关灯</span>
           <span class='lamp-on'>开灯</span>
@@ -120,27 +119,46 @@ const nav = [
   </div>
 
   <script>
-    const root = document.documentElement;
-    const lampToggle = document.querySelector<HTMLButtonElement>('[data-lamp-toggle]');
-    const frameMain = document.querySelector<HTMLElement>('[data-frame-main]');
-    const toTop = document.querySelector<HTMLAnchorElement>('[data-to-top]');
-
-    lampToggle?.addEventListener('click', () => {
-      const isDark = !root.classList.contains('dark');
-      root.classList.toggle('dark', isDark);
-      root.style.colorScheme = isDark ? 'dark' : 'light';
-
+    // ClientRouter 换页后同步 <html> 上的灯光明暗（localStorage 记忆）。
+    const applyStoredTheme = () => {
+      const root = document.documentElement;
+      let dark = false;
       try {
-        localStorage.theme = isDark ? 'dark' : 'light';
+        const stored = localStorage.theme;
+        dark = stored === 'dark' || (!stored && window.matchMedia('(prefers-color-scheme: dark)').matches);
       } catch {
-        // The light still works when storage is unavailable.
+        // 存储不可用时保持浅色。
       }
-    });
+      root.classList.toggle('dark', dark);
+      root.style.colorScheme = dark ? 'dark' : 'light';
+    };
 
-    // 「回到上面」滚动的是框内的滚动容器，而不是整页。
-    toTop?.addEventListener('click', (event) => {
-      event.preventDefault();
-      frameMain?.scrollTo({ top: 0, behavior: 'smooth' });
+    document.addEventListener('astro:after-swap', applyStoredTheme);
+
+    // 模块脚本只执行一次；换页后页头/页脚是新节点，需要在 astro:page-load 时重新绑定。
+    document.addEventListener('astro:page-load', () => {
+      const root = document.documentElement;
+      const lampToggle = document.querySelector<HTMLButtonElement>('[data-lamp-toggle]');
+      const frameMain = document.querySelector<HTMLElement>('[data-frame-main]');
+      const toTop = document.querySelector<HTMLAnchorElement>('[data-to-top]');
+
+      lampToggle?.addEventListener('click', () => {
+        const isDark = !root.classList.contains('dark');
+        root.classList.toggle('dark', isDark);
+        root.style.colorScheme = isDark ? 'dark' : 'light';
+
+        try {
+          localStorage.theme = isDark ? 'dark' : 'light';
+        } catch {
+          // The light still works when storage is unavailable.
+        }
+      });
+
+      // 「回到上面」滚动的是框内的滚动容器，而不是整页。
+      toTop?.addEventListener('click', event => {
+        event.preventDefault();
+        frameMain?.scrollTo({ top: 0, behavior: 'smooth' });
+      });
     });
   </script>
 </Layout>
