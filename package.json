@@ -1,6 +1,6 @@
 {
-  "name": "@onwidget/astrowind",
-  "description": "AstroWind: A free template using Astro 4.0 and Tailwind CSS. Astro starter theme.",
+  "name": "jasperwu-site",
+  "description": "Jasper Wu 的个人网站：分享学习，记录生活。",
   "version": "1.0.0-beta.13",
   "private": true,
   "scripts": {

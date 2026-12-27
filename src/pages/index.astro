@@ -1,12 +1,1149 @@
 ---
-import Layout from '~/layouts/PageLayout.astro';
+import Layout from '~/layouts/Layout.astro';
+import CabinScene from '~/components/home/CabinScene.astro';
 
 const metadata = {
   title: 'Jasper 的秘密小屋',
+  description: 'Jasper 的个人小屋：分享学习，也记录生活。',
   ignoreTitleTemplate: true,
 };
+
+const year = new Date().getFullYear();
+
+const topics = [
+  {
+    stamp: '学',
+    title: '学习笔记',
+    description: '把弄懂的事讲清楚，也把没弄懂的记下来。',
+  },
+  {
+    stamp: '记',
+    title: '生活随笔',
+    description: '记下普通的一天，和它小小的闪光。',
+  },
+  {
+    stamp: '想',
+    title: '灵感草稿',
+    description: '允许念头半途而废，先留个位置。',
+  },
+];
 ---
 
 <Layout metadata={metadata}>
-Jasper
+  <div class='home-stage' id='top'>
+    <div class='home-frame'>
+      <header class='site-head'>
+        <a class='brand' href='#top' aria-label='Jasper 的秘密小屋，回到顶部'>
+          <svg
+            class='brand-mark'
+            viewBox='0 0 32 32'
+            fill='none'
+            stroke='currentColor'
+            stroke-width='1.9'
+            stroke-linecap='round'
+            stroke-linejoin='round'
+            aria-hidden='true'
+          >
+            <path d='M4.8 15 16 5.4 27.2 15'></path>
+            <path d='M7.6 12.9V26h16.8V12.9'></path>
+            <path d='M12.8 26v-6.1a3.2 3.2 0 0 1 6.4 0V26'></path>
+          </svg>
+          <span class='brand-word'>
+            <span class='brand-name'>Jasper</span>
+            <span class='brand-cn'>的秘密小屋</span>
+          </span>
+        </a>
+
+        <nav class='primary-nav' aria-label='主导航'>
+          <a class='nav-link' href='#top' aria-current='page'>小屋</a>
+          <a class='nav-link' href='#notes'>手记</a>
+          <a class='nav-link' href='#about'>关于</a>
+        </nav>
+
+        <button class='lamp-toggle' type='button' data-lamp-toggle>
+          <svg
+            class='lamp-icon icon-moon'
+            viewBox='0 0 24 24'
+            fill='none'
+            stroke='currentColor'
+            stroke-width='1.8'
+            stroke-linecap='round'
+            stroke-linejoin='round'
+            aria-hidden='true'
+          >
+            <path d='M20.5 14.2A8.7 8.7 0 0 1 9.8 3.5 8.8 8.8 0 1 0 20.5 14.2Z'></path>
+          </svg>
+          <svg
+            class='lamp-icon icon-sun'
+            viewBox='0 0 24 24'
+            fill='none'
+            stroke='currentColor'
+            stroke-width='1.8'
+            stroke-linecap='round'
+            stroke-linejoin='round'
+            aria-hidden='true'
+          >
+            <circle cx='12' cy='12' r='4'></circle>
+            <path d='M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2 12h2.2M19.8 12H22M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56'>
+            </path>
+          </svg>
+          <span class='lamp-off'>关灯</span>
+          <span class='lamp-on'>开灯</span>
+        </button>
+      </header>
+
+      <main class='home-main'>
+        <section class='hero' aria-labelledby='hero-title'>
+          <div class='hero-copy'>
+            <h1 class='hero-title' id='hero-title'>
+              <span class='hero-line'>欢迎推门，</span>
+              <span class='hero-line hero-line-marked'>
+                随便坐坐。
+                <svg class='title-stroke' viewBox='0 0 260 16' preserveAspectRatio='none' aria-hidden='true'>
+                  <path
+                    d='M4 10.5 C 35 4.2 63 12 99 8.1 S 153 3.4 187 8 S 231 11.2 256 5.2'
+                    fill='none'
+                    stroke='currentColor'
+                    stroke-width='5'
+                    stroke-linecap='round'></path>
+                </svg>
+              </span>
+            </h1>
+
+            <p class='hero-lead'>
+              我是 <strong>Jasper</strong>。这里分享学习，也记录生活——一些正在弄懂的事，一些不想忘记的瞬间。
+            </p>
+
+            <div class='hero-actions'>
+              <a class='button' href='#notes'>
+                往里看看
+                <svg
+                  viewBox='0 0 24 24'
+                  fill='none'
+                  stroke='currentColor'
+                  stroke-width='1.9'
+                  stroke-linecap='round'
+                  stroke-linejoin='round'
+                  aria-hidden='true'
+                >
+                  <path d='M12 4v15M6 13l6 6 6-6'></path>
+                </svg>
+              </a>
+              <a class='text-link' href='#about'>
+                关于这间小屋
+                <svg
+                  viewBox='0 0 24 24'
+                  fill='none'
+                  stroke='currentColor'
+                  stroke-width='1.9'
+                  stroke-linecap='round'
+                  stroke-linejoin='round'
+                  aria-hidden='true'
+                >
+                  <path d='M5 12h14M13 6l6 6-6 6'></path>
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <figure class='hero-art'>
+            <div class='art-print'>
+              <CabinScene />
+            </div>
+            <figcaption class='art-caption'>
+              <svg class='caption-star' viewBox='0 0 16 16' aria-hidden='true'>
+                <path
+                  d='M8 1c.3 4.2 2.8 6.7 7 7-4.2.3-6.7 2.8-7 7-.3-4.2-2.8-6.7-7-7 4.2-.3 6.7-2.8 7-7Z'
+                  fill='currentColor'></path>
+              </svg>
+              <span>有一盏灯，为你留着。</span>
+            </figcaption>
+          </figure>
+        </section>
+
+        <div class='home-lower'>
+          <section class='notes' id='notes' aria-labelledby='notes-title'>
+            <h2 class='section-title' id='notes-title'>小屋里，会写这些</h2>
+            <ul class='topics'>
+              {
+                topics.map((topic) => (
+                  <li class='topic'>
+                    <span class='topic-stamp' aria-hidden='true'>
+                      {topic.stamp}
+                    </span>
+                    <div class='topic-copy'>
+                      <h3>{topic.title}</h3>
+                      <p>{topic.description}</p>
+                    </div>
+                  </li>
+                ))
+              }
+            </ul>
+          </section>
+
+          <section class='about' id='about' aria-labelledby='about-title'>
+            <h2 class='section-title' id='about-title'>关于这间小屋</h2>
+            <p>
+              它没有远大的目标，只是我的私人笔记本：把学到的、想到的、舍不得忘的，一点点放进来。如果刚好有一篇对你有用，那就很好。
+            </p>
+            <p class='signature' aria-hidden='true'>Jasper</p>
+          </section>
+        </div>
+      </main>
+
+      <footer class='site-foot'>
+        <p class='foot-copy'>© {year} Jasper · 秘密小屋</p>
+        <p class='foot-motto'>分享学习，记录生活</p>
+        <a class='to-top' href='#top'>
+          回到上面
+          <svg
+            viewBox='0 0 24 24'
+            fill='none'
+            stroke='currentColor'
+            stroke-width='1.9'
+            stroke-linecap='round'
+            stroke-linejoin='round'
+            aria-hidden='true'
+          >
+            <path d='M12 20V5M6 11l6-6 6 6'></path>
+          </svg>
+        </a>
+      </footer>
+    </div>
+  </div>
 </Layout>
+
+<style is:global>
+  @font-face {
+    font-family: 'Instrument Serif';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../assets/fonts/instrument-serif-400-latin.woff2') format('woff2');
+  }
+
+  @font-face {
+    font-family: 'Instrument Serif';
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../assets/fonts/instrument-serif-400-italic-latin.woff2') format('woff2');
+  }
+
+  @font-face {
+    font-family: 'Noto Serif SC';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('../assets/fonts/noto-serif-sc-700-subset.woff2') format('woff2');
+  }
+
+  @font-face {
+    font-family: 'Noto Serif SC';
+    font-style: normal;
+    font-weight: 900;
+    font-display: swap;
+    src: url('../assets/fonts/noto-serif-sc-900-subset.woff2') format('woff2');
+  }
+
+  html:has(.home-stage) {
+    background: #e7dfd1;
+    color-scheme: light;
+    scroll-behavior: smooth;
+    scrollbar-color: #b9ae9c transparent;
+  }
+
+  html.dark:has(.home-stage) {
+    background: #0e1411;
+    color-scheme: dark;
+    scrollbar-color: #4d5d50 transparent;
+  }
+
+  .home-stage {
+    --home-sans:
+      'Inter Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+    --home-serif: 'Noto Serif SC', 'Songti SC', 'STSong', 'Source Han Serif SC', 'SimSun', serif;
+
+    --wall: #e7dfd1;
+    --paper: #fbf6ea;
+    --ink: #1e241e;
+    --ink-soft: #555a4d;
+    --accent: #bf3f1f;
+    --accent-bright: #d9542a;
+    --rule: #d3c8b6;
+    --frame-line: #2d352d;
+    --frame-shadow: rgb(66 46 24 / 28%);
+    --art-shadow: rgb(72 44 22 / 23%);
+    --hover-wash: rgb(30 36 30 / 6%);
+    --control-line: #b8ae9b;
+    --control-hover: #f1e7d6;
+    --button-bg: #bf3f1f;
+    --button-fg: #fffaf0;
+    --button-bg-hover: #a8371a;
+    --button-shadow: rgb(132 45 18 / 38%);
+    --focus: #a8371a;
+    --select-bg: #f2c6ae;
+    --select-fg: #1e241e;
+
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    box-sizing: border-box;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: clamp(10px, 2vw, 30px);
+    overflow-x: clip;
+    background: var(--wall);
+    color: var(--ink);
+    font-family: var(--home-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    transition:
+      background-color 0.35s ease,
+      color 0.35s ease;
+  }
+
+  .dark .home-stage {
+    --wall: #0e1411;
+    --paper: #18211b;
+    --ink: #f2ead8;
+    --ink-soft: #b9b7a3;
+    --accent: #ff8b62;
+    --accent-bright: #ff8b62;
+    --rule: #3f4c42;
+    --frame-line: #728074;
+    --frame-shadow: rgb(0 0 0 / 55%);
+    --art-shadow: rgb(0 0 0 / 50%);
+    --hover-wash: rgb(242 234 216 / 7%);
+    --control-line: #526055;
+    --control-hover: #223027;
+    --button-bg: #ff8b62;
+    --button-fg: #132019;
+    --button-bg-hover: #ffa07f;
+    --button-shadow: rgb(0 0 0 / 50%);
+    --focus: #ffb199;
+    --select-bg: #6d3b2a;
+    --select-fg: #fff4e3;
+  }
+
+  .home-stage *,
+  .home-stage *::before,
+  .home-stage *::after {
+    box-sizing: border-box;
+  }
+
+  .home-stage ::selection {
+    background: var(--select-bg);
+    color: var(--select-fg);
+  }
+
+  .home-stage :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 4px;
+  }
+
+  .home-frame {
+    position: relative;
+    z-index: 0;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    width: 100%;
+    max-width: 1760px;
+    min-width: 0;
+    margin-inline: auto;
+    padding: clamp(20px, 2.7vw, 44px) clamp(20px, 3.8vw, 62px);
+    border: 1px solid var(--frame-line);
+    border-radius: clamp(20px, 2vw, 30px);
+    background: var(--paper);
+    box-shadow: 0 28px 64px -38px var(--frame-shadow);
+    transition:
+      background-color 0.35s ease,
+      border-color 0.35s ease,
+      box-shadow 0.35s ease;
+  }
+
+  .site-head,
+  .home-main,
+  .site-foot {
+    width: 100%;
+    max-width: 1480px;
+    margin-inline: auto;
+  }
+
+  .site-head {
+    display: flex;
+    align-items: center;
+    gap: 12px 16px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    border-radius: 10px;
+    color: var(--ink);
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .brand-mark {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    color: var(--accent);
+    transition:
+      color 0.3s ease,
+      transform 0.25s ease;
+  }
+
+  .brand-word {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .brand-name {
+    color: var(--ink);
+    font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+    font-size: 30px;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.005em;
+    transition: color 0.3s ease;
+  }
+
+  .brand-cn {
+    color: var(--ink-soft);
+    font-family: var(--home-serif);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.06em;
+    transition: color 0.3s ease;
+  }
+
+  .primary-nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(0px, 0.8vw, 10px);
+    margin-left: auto;
+  }
+
+  .nav-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 clamp(9px, 1vw, 13px);
+    border-radius: 10px;
+    color: var(--ink-soft);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .nav-link[aria-current='page'] {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .nav-link[aria-current='page']::after {
+    position: absolute;
+    bottom: 5px;
+    left: 50%;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--accent-bright);
+    content: '';
+    transform: translateX(-50%);
+  }
+
+  .lamp-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 44px;
+    margin-left: clamp(4px, 0.8vw, 10px);
+    padding: 0 15px;
+    border: 1px solid var(--control-line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    appearance: none;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      color 0.25s ease,
+      background-color 0.25s ease,
+      border-color 0.25s ease,
+      transform 0.2s ease;
+  }
+
+  .lamp-icon {
+    flex: none;
+    width: 17px;
+    height: 17px;
+  }
+
+  .icon-sun,
+  .lamp-on {
+    display: none;
+  }
+
+  .dark .home-stage .icon-sun {
+    display: block;
+  }
+
+  .dark .home-stage .icon-moon {
+    display: none;
+  }
+
+  .dark .home-stage .lamp-on {
+    display: inline;
+  }
+
+  .dark .home-stage .lamp-off {
+    display: none;
+  }
+
+  .home-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(22px, 3.3vh, 40px);
+    padding-block: clamp(12px, 2vh, 28px);
+  }
+
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(300px, 0.88fr);
+    align-items: center;
+    column-gap: clamp(28px, 4.5vw, 76px);
+  }
+
+  .hero-copy {
+    min-width: 0;
+  }
+
+  .hero-title {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--home-serif);
+    font-size: clamp(3rem, min(5.3vw, 10.6vh), 5.6rem);
+    font-weight: 900;
+    line-height: 1.16;
+    letter-spacing: -0.01em;
+    transition: color 0.35s ease;
+  }
+
+  .hero-line {
+    position: relative;
+    display: block;
+    width: fit-content;
+  }
+
+  .title-stroke {
+    position: absolute;
+    bottom: -0.07em;
+    left: 0.03em;
+    width: 79%;
+    height: 0.17em;
+    overflow: visible;
+    color: var(--accent-bright);
+    pointer-events: none;
+    transition: color 0.35s ease;
+  }
+
+  .hero-lead {
+    max-width: 30em;
+    margin: clamp(16px, 2.4vh, 24px) 0 0;
+    color: var(--ink-soft);
+    font-size: clamp(1rem, 0.9rem + 0.25vw, 1.125rem);
+    font-weight: 400;
+    line-height: 1.9;
+    letter-spacing: 0.01em;
+    transition: color 0.35s ease;
+  }
+
+  .hero-lead strong {
+    color: var(--ink);
+    font-weight: 600;
+    transition: color 0.35s ease;
+  }
+
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px clamp(16px, 2vw, 24px);
+    margin-top: clamp(20px, 2.8vh, 30px);
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 48px;
+    padding: 0 23px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: var(--button-bg);
+    box-shadow: 0 12px 24px -14px var(--button-shadow);
+    color: var(--button-fg);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color 0.22s ease,
+      color 0.22s ease,
+      transform 0.22s ease,
+      box-shadow 0.22s ease;
+  }
+
+  .button svg {
+    width: 18px;
+    height: 18px;
+    transition: transform 0.22s ease;
+  }
+
+  .button:active {
+    transform: translateY(1px) scale(0.985);
+  }
+
+  .text-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 2px;
+    color: var(--ink-soft);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    text-decoration: underline;
+    text-decoration-color: var(--rule);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      color 0.2s ease,
+      text-decoration-color 0.2s ease;
+  }
+
+  .text-link svg {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.22s ease;
+  }
+
+  .hero-art {
+    justify-self: end;
+    align-self: center;
+    width: min(100%, 415px, 46vh);
+    margin: 0;
+  }
+
+  .art-print {
+    transform: rotate(-1.2deg);
+    transform-origin: 50% 60%;
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .cabin-print {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    filter: drop-shadow(0 22px 20px var(--art-shadow));
+    transition: filter 0.35s ease;
+  }
+
+  .cabin-window-glow,
+  .cabin-smoke {
+    transition: opacity 0.35s ease;
+  }
+
+  .dark .home-stage .cabin-window-glow {
+    opacity: 0.42;
+  }
+
+  .dark .home-stage .cabin-smoke {
+    opacity: 0.7;
+  }
+
+  .art-caption {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
+    margin-top: 6px;
+    padding-right: 8px;
+    color: var(--ink-soft);
+    font-family: var(--home-serif);
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: 0.08em;
+    transition: color 0.35s ease;
+  }
+
+  .caption-star {
+    flex: none;
+    width: 13px;
+    height: 13px;
+    color: var(--accent-bright);
+    transition: color 0.35s ease;
+  }
+
+  .home-lower {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.85fr);
+    align-items: start;
+    gap: clamp(32px, 4.6vw, 72px);
+  }
+
+  .notes,
+  .about {
+    min-width: 0;
+  }
+
+  .section-title {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--home-serif);
+    font-size: clamp(1.4rem, 1.9vw, 1.75rem);
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: 0.01em;
+    transition: color 0.35s ease;
+  }
+
+  .topics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(16px, 2.4vw, 30px);
+    margin: clamp(12px, 1.5vh, 18px) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .topic {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    align-items: start;
+    column-gap: 10px;
+    min-width: 0;
+    padding-top: clamp(10px, 1.4vh, 16px);
+    border-top: 1px solid var(--rule);
+    transition: border-color 0.35s ease;
+  }
+
+  .topic-stamp {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    color: var(--accent);
+    font-family: var(--home-serif);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1;
+    transform: rotate(-3deg);
+    transition:
+      color 0.35s ease,
+      border-color 0.35s ease;
+  }
+
+  .topic:nth-child(2) .topic-stamp {
+    transform: rotate(2deg);
+  }
+
+  .topic:nth-child(3) .topic-stamp {
+    transform: rotate(-2deg);
+  }
+
+  .topic-copy {
+    min-width: 0;
+  }
+
+  .topic h3 {
+    margin: 0;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.45;
+    letter-spacing: 0.06em;
+    transition: color 0.35s ease;
+  }
+
+  .topic p {
+    max-width: 20em;
+    margin: 5px 0 0;
+    color: var(--ink-soft);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.75;
+    letter-spacing: 0.01em;
+    transition: color 0.35s ease;
+  }
+
+  .about p {
+    max-width: 31em;
+    margin: clamp(10px, 1.4vh, 16px) 0 0;
+    color: var(--ink-soft);
+    font-size: 14.5px;
+    line-height: 1.85;
+    letter-spacing: 0.01em;
+    transition: color 0.35s ease;
+  }
+
+  .about .signature {
+    margin: 7px 0 0;
+    color: var(--accent);
+    font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+    font-size: 38px;
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0;
+    transition: color 0.35s ease;
+  }
+
+  .site-foot {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px 16px;
+    padding-top: clamp(10px, 1.4vh, 16px);
+    border-top: 1px solid var(--rule);
+    color: var(--ink-soft);
+    font-size: 12.5px;
+    font-weight: 400;
+    line-height: 1.6;
+    letter-spacing: 0.04em;
+    transition:
+      color 0.35s ease,
+      border-color 0.35s ease;
+  }
+
+  .site-foot p {
+    margin: 0;
+  }
+
+  .foot-motto {
+    text-align: center;
+  }
+
+  .to-top {
+    display: inline-flex;
+    align-items: center;
+    justify-self: end;
+    gap: 5px;
+    min-height: 44px;
+    color: var(--ink-soft);
+    text-decoration: none;
+    transition:
+      color 0.2s ease,
+      transform 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .to-top svg {
+    width: 15px;
+    height: 15px;
+    transition: transform 0.22s ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .brand:hover .brand-mark {
+      transform: translateY(-1px) rotate(-2deg);
+    }
+
+    .nav-link:hover {
+      background: var(--hover-wash);
+      color: var(--ink);
+    }
+
+    .lamp-toggle:hover {
+      border-color: var(--ink-soft);
+      background: var(--control-hover);
+    }
+
+    .button:hover {
+      background: var(--button-bg-hover);
+      box-shadow: 0 16px 26px -14px var(--button-shadow);
+      transform: translateY(-2px);
+    }
+
+    .button:hover svg {
+      transform: translateY(2px);
+    }
+
+    .text-link:hover {
+      color: var(--accent);
+      text-decoration-color: var(--accent);
+    }
+
+    .text-link:hover svg {
+      transform: translateX(3px);
+    }
+
+    .hero-art:hover .art-print {
+      transform: translateY(-4px) rotate(-0.3deg);
+    }
+
+    .to-top:hover {
+      color: var(--ink);
+    }
+
+    .to-top:hover svg {
+      transform: translateY(-2px);
+    }
+  }
+
+  .lamp-toggle:active {
+    transform: scale(0.97);
+  }
+
+  @media (max-width: 1040px) {
+    .home-lower {
+      grid-template-columns: 1fr;
+      gap: 26px;
+    }
+
+    .about {
+      max-width: 600px;
+    }
+  }
+
+  @media (max-width: 899px) {
+    .home-main {
+      justify-content: flex-start;
+      gap: clamp(26px, 5vw, 42px);
+      padding-block: clamp(20px, 3.4vw, 32px);
+    }
+
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: clamp(18px, 3.8vw, 32px);
+    }
+
+    .hero-copy {
+      max-width: 640px;
+    }
+
+    .hero-title {
+      font-size: clamp(3rem, 8.2vw, 4.6rem);
+    }
+
+    .hero-art {
+      justify-self: center;
+      width: min(68vw, 340px);
+    }
+  }
+
+  @media (max-width: 700px) {
+    .site-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: 12px;
+      row-gap: 2px;
+    }
+
+    .brand {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .primary-nav {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      justify-content: flex-start;
+      gap: 4px;
+      margin-left: -10px;
+    }
+
+    .lamp-toggle {
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: end;
+      margin-left: 0;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+    }
+
+    .brand-name {
+      font-size: 28px;
+    }
+
+    .hero-art {
+      width: min(62vw, 250px);
+    }
+
+    .topics {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      margin-top: 12px;
+    }
+
+    .topic {
+      grid-template-columns: 28px minmax(0, 1fr);
+      column-gap: 12px;
+      padding-block: 13px;
+    }
+
+    .topic h3 {
+      font-size: 16px;
+    }
+
+    .topic p {
+      max-width: 24em;
+      font-size: 14.5px;
+    }
+
+    .about p {
+      font-size: 15px;
+      line-height: 1.85;
+    }
+
+    .site-foot {
+      grid-template-columns: 1fr auto;
+    }
+
+    .foot-motto {
+      display: none;
+    }
+  }
+
+  @media (max-width: 359px) {
+    .brand {
+      gap: 7px;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+    }
+
+    .brand-name {
+      font-size: 26px;
+    }
+
+    .brand-cn {
+      font-size: 13px;
+    }
+
+    .lamp-toggle {
+      gap: 5px;
+      padding: 0 11px;
+    }
+  }
+
+  @media (min-width: 900px) and (max-height: 780px) {
+    .home-frame {
+      padding-top: 26px;
+      padding-bottom: 26px;
+    }
+
+    .home-main {
+      gap: 18px;
+      padding-block: 10px;
+    }
+
+    .hero-art {
+      width: min(100%, 360px, 42vh);
+    }
+
+    .hero-lead {
+      margin-top: 14px;
+    }
+
+    .hero-actions {
+      margin-top: 18px;
+    }
+
+    .topics {
+      margin-top: 10px;
+    }
+
+    .topic {
+      padding-top: 10px;
+    }
+
+    .about p {
+      margin-top: 8px;
+      line-height: 1.7;
+    }
+
+    .about .signature {
+      margin-top: 4px;
+      font-size: 32px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html:has(.home-stage) {
+      scroll-behavior: auto;
+    }
+
+    .home-stage *,
+    .home-stage *::before,
+    .home-stage *::after {
+      transition-duration: 0.01ms !important;
+    }
+
+    .hero-art:hover .art-print {
+      transform: rotate(-1.2deg);
+    }
+  }
+</style>
+
+<script>
+  const lampToggle = document.querySelector<HTMLButtonElement>('[data-lamp-toggle]');
+  const root = document.documentElement;
+
+  lampToggle?.addEventListener('click', () => {
+    const isDark = !root.classList.contains('dark');
+    root.classList.toggle('dark', isDark);
+    root.style.colorScheme = isDark ? 'dark' : 'light';
+
+    try {
+      localStorage.theme = isDark ? 'dark' : 'light';
+    } catch {
+      // The light still works when storage is unavailable.
+    }
+  });
+</script>

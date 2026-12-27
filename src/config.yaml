@@ -1,34 +1,30 @@
 site:
   name: Jasper Wu
-  site: 'https://astrowind.vercel.app'
+  site: 'https://example.com' # 正式域名；GitHub Pages 部署时由 DEPLOY_SITE_URL 覆盖
   base: '/'
   trailingSlash: false
-
-  googleSiteVerificationId: orcPxI47GSa-cRvY11tUe6iGg2IO_RPvnA1q95iEM3M
 
 # Default SEO metadata
 metadata:
   title:
-    default: AstroWind
-    template: '%s — AstroWind'
-  description: "\U0001F680 Suitable for Startups, Small Business, Sass Websites, Professional Portfolios, Marketing Websites, Landing Pages & Blogs."
+    default: Jasper 的秘密小屋
+    template: '%s — Jasper 的秘密小屋'
+  description: 'Jasper 的个人小屋：分享学习，也记录生活。'
   robots:
     index: true
     follow: true
   openGraph:
-    site_name: AstroWind
+    site_name: Jasper 的秘密小屋
     images:
       - url: '~/assets/images/default.png'
         width: 1200
         height: 628
     type: website
   twitter:
-    handle: '@onwidget'
-    site: '@onwidget'
     cardType: summary_large_image
 
 i18n:
-  language: en
+  language: zh-CN
   textDirection: ltr
 
 analytics:

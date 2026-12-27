@@ -41,15 +41,17 @@ import { UI } from '~/utils/config';
   }
 
   const onLoad = function () {
+    const header = document.querySelector('#header[data-aw-sticky-header]');
+    if (!header) return;
+
     let lastKnownScrollPosition = window.scrollY;
     let ticking = true;
 
     function appyHeaderStylesOnScroll() {
-      const header = document.querySelector('#header[data-aw-sticky-header]');
       if (lastKnownScrollPosition > 60 && !header.classList.contains('scroll')) {
-        document.getElementById('header').classList.add('scroll');
+        header.classList.add('scroll');
       } else if (lastKnownScrollPosition <= 60 && header.classList.contains('scroll')) {
-        document.getElementById('header').classList.remove('scroll');
+        header.classList.remove('scroll');
       }
       ticking = false;
     }
