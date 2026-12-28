@@ -6,7 +6,8 @@ import defaultImage from '~/assets/images/default.png';
 import FrameLayout from '~/layouts/FrameLayout.astro';
 import JsonLd from '~/components/common/JsonLd.astro';
 import { href } from '~/utils/links';
-import { markdownToPlainText } from '~/utils/reading';
+import { getAdjacentPosts, getPublishedPosts } from '~/utils/posts';
+import { getReadingStats, markdownToPlainText } from '~/utils/reading';
 import { absoluteAssetUrl, buildBlogPosting, buildBreadcrumbList } from '~/utils/structured-data';
 import { categoryByName, categoryHref, formatDate, tagHref } from '~/utils/taxonomy';
 
@@ -24,8 +25,12 @@ const { title, publishDate, updateDate, category, tags, excerpt, author } = entr
 
 const plainBody = markdownToPlainText(entry.body ?? '');
 const description = excerpt ?? plainBody.slice(0, 120);
+const readingStats = getReadingStats(entry.body ?? '');
 const cat = categoryByName(category);
 const toc = headings.filter(heading => heading.depth === 2 || heading.depth === 3);
+
+const allPosts = await getPublishedPosts();
+const { older, newer } = getAdjacentPosts(allPosts, entry.id);
 
 const shareImage = await getImage({ src: defaultImage, width: 1200, height: 628 });
 const postPath = `/post/${entry.id}`;
@@ -92,6 +97,12 @@ const metadata = {
           <span class='meta-dot' aria-hidden='true'>
             ·
           </span>
+          <span class='reading-meta'>
+            约 {readingStats.words} 字 · 阅读约 {readingStats.minutes} 分钟
+          </span>
+          <span class='meta-dot' aria-hidden='true'>
+            ·
+          </span>
           <a href={categoryHref(category)}>{cat?.name ?? category}</a>
           {tags.map(tag => (
             <a class='tag-chip' href={tagHref(tag)}>
@@ -104,6 +115,33 @@ const metadata = {
       <div class='note-prose'>
         <Content />
       </div>
+
+      <nav class='post-pager' aria-label='上下篇'>
+        {older ? (
+          <a class='post-pager-link post-pager-prev' href={href(`/post/${older.id}`)}>
+            <span class='post-pager-label'>上一篇</span>
+            <span class='post-pager-title'>{older.data.title}</span>
+            <time class='post-pager-date' datetime={older.data.publishDate.toISOString()}>
+              {formatDate(older.data.publishDate)}
+            </time>
+          </a>
+        ) : (
+          <span class='post-pager-spacer' aria-hidden='true'></span>
+        )}
+        {newer ? (
+          <a class='post-pager-link post-pager-next' href={href(`/post/${newer.id}`)}>
+            <span class='post-pager-label'>下一篇</span>
+            <span class='post-pager-title'>{newer.data.title}</span>
+            <time class='post-pager-date' datetime={newer.data.publishDate.toISOString()}>
+              {formatDate(newer.data.publishDate)}
+            </time>
+          </a>
+        ) : (
+          <span class='post-pager-spacer' aria-hidden='true'></span>
+        )}
+      </nav>
+
+      <p class='visually-hidden' role='status' aria-live='polite' data-copy-announcer></p>
     </article>
 
     {toc.length >= 2 && (
@@ -125,35 +163,183 @@ const metadata = {
   </div>
 
   <script>
-    // ClientRouter 下模块脚本只执行一次，滚动监听需在每次换页后重建。
+    // ClientRouter 下模块脚本只执行一次，滚动监听与复制按钮需在每次换页后重建。
+    const LINK_ICON = `<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2'></path><path d='M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2'></path></svg>`;
+    const CHECK_ICON = `<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M5 12.5l4.2 4.2L19 7'></path></svg>`;
+    const COPY_ICON = `<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='9' y='9' width='10' height='11' rx='2'></rect><path d='M5 15V6a2 2 0 0 1 2-2h8'></path></svg>`;
+
     let tocObserver: IntersectionObserver | undefined;
+    const resetTimers = new WeakMap<HTMLButtonElement, number>();
 
-    document.addEventListener('astro:page-load', () => {
-      tocObserver?.disconnect();
-      tocObserver = undefined;
+    const copyWithFallback = async (text: string): Promise<boolean> => {
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch {
+        // 剪贴板权限被拒或非安全上下文时，回退到 execCommand。
+      }
 
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.top = '-1000px';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+
+      let ok: boolean;
+      try {
+        ok = document.execCommand('copy');
+      } catch {
+        ok = false;
+      }
+      area.remove();
+      return ok;
+    };
+
+    const announce = (message: string) => {
+      window.setTimeout(() => {
+        const announcer = document.querySelector<HTMLElement>('[data-copy-announcer]');
+        if (!announcer) return;
+        announcer.textContent = '';
+        window.setTimeout(() => {
+          announcer.textContent = message;
+        }, 20);
+      }, 0);
+    };
+
+    const setButtonState = (
+      button: HTMLButtonElement,
+      copied: boolean,
+      idleHtml: string,
+      copiedHtml: string,
+      idleLabel: string,
+      copiedLabel: string
+    ) => {
+      const pending = resetTimers.get(button);
+      if (pending) window.clearTimeout(pending);
+
+      button.classList.toggle('is-copied', copied);
+      button.innerHTML = copied ? copiedHtml : idleHtml;
+      button.setAttribute('aria-label', copied ? copiedLabel : idleLabel);
+
+      if (copied) {
+        const timer = window.setTimeout(() => {
+          button.classList.remove('is-copied');
+          button.innerHTML = idleHtml;
+          button.setAttribute('aria-label', idleLabel);
+          resetTimers.delete(button);
+        }, 1600);
+        resetTimers.set(button, timer);
+      } else {
+        resetTimers.delete(button);
+      }
+    };
+
+    const setupToc = () => {
       const main = document.querySelector<HTMLElement>('[data-frame-main]');
       const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.toc-link'));
       const targets = links
         .map(link => {
-          const href = link.getAttribute('href');
-          return href ? document.querySelector<HTMLElement>(href) : null;
+          const hash = link.getAttribute('href');
+          return hash?.startsWith('#') ? document.getElementById(hash.slice(1)) : null;
         })
         .filter((el): el is HTMLElement => el !== null);
 
-      if (main && targets.length > 0) {
-        tocObserver = new IntersectionObserver(
-          entries => {
-            for (const entry of entries) {
-              if (!entry.isIntersecting) continue;
-              const id = entry.target.id;
-              links.forEach(link => link.classList.toggle('active', link.getAttribute('href') === `#${id}`));
-            }
-          },
-          { root: main, rootMargin: '-4% 0px -78% 0px' }
-        );
-        targets.forEach(target => tocObserver?.observe(target));
-      }
+      if (!main || targets.length === 0) return;
+
+      tocObserver = new IntersectionObserver(
+        entries => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            const id = entry.target.id;
+            links.forEach(link => link.classList.toggle('active', link.getAttribute('href') === `#${id}`));
+          }
+        },
+        { root: main, rootMargin: '-4% 0px -78% 0px' }
+      );
+      targets.forEach(target => tocObserver?.observe(target));
+    };
+
+    const setupCopyButtons = () => {
+      const prose = document.querySelector<HTMLElement>('.note-prose');
+      if (!prose) return;
+
+      prose.querySelectorAll<HTMLElement>('h2[id], h3[id]').forEach(heading => {
+        if (heading.querySelector('.heading-anchor')) return;
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'heading-anchor';
+        button.innerHTML = LINK_ICON;
+        button.setAttribute('aria-label', '复制这一节的链接');
+        button.title = '复制这一节的链接';
+        heading.append(button);
+
+        button.addEventListener('click', async () => {
+          const target = new URL(window.location.href);
+          target.hash = heading.id;
+          const ok = await copyWithFallback(target.toString());
+          if (!ok) {
+            announce('复制失败，请手动复制地址栏链接');
+            return;
+          }
+          setButtonState(button, true, LINK_ICON, CHECK_ICON, '复制这一节的链接', '已复制小节链接');
+          announce('已复制小节链接');
+        });
+      });
+
+      prose.querySelectorAll<HTMLPreElement>('pre').forEach(pre => {
+        if (pre.parentElement?.classList.contains('code-frame')) return;
+
+        const frame = document.createElement('div');
+        frame.className = 'code-frame';
+        pre.parentNode?.insertBefore(frame, pre);
+        frame.append(pre);
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'code-copy';
+        button.innerHTML = `${COPY_ICON}<span>复制</span>`;
+        button.setAttribute('aria-label', '复制代码');
+        frame.append(button);
+
+        button.addEventListener('click', async () => {
+          const code = pre.querySelector('code') ?? pre;
+          const text = (code.textContent ?? '').replace(/\n$/, '');
+          if (!text) return;
+
+          const ok = await copyWithFallback(text);
+          if (!ok) {
+            announce('复制失败，请手动选择代码复制');
+            return;
+          }
+          setButtonState(
+            button,
+            true,
+            `${COPY_ICON}<span>复制</span>`,
+            `${CHECK_ICON}<span>已复制</span>`,
+            '复制代码',
+            '已复制代码'
+          );
+          announce('代码已复制');
+        });
+      });
+    };
+
+    document.addEventListener('astro:page-load', () => {
+      tocObserver?.disconnect();
+      tocObserver = undefined;
+      setupToc();
+      setupCopyButtons();
+    });
+
+    document.addEventListener('astro:before-swap', () => {
+      tocObserver?.disconnect();
+      tocObserver = undefined;
     });
   </script>
 </FrameLayout>
