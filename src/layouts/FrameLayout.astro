@@ -2,6 +2,7 @@
 import '~/assets/styles/frame.css';
 
 import Layout from '~/layouts/Layout.astro';
+import SearchDialog from '~/components/search/SearchDialog.astro';
 import { BASE, href } from '~/utils/links';
 
 import type { MetaData as MetaDataType } from '~/types';
@@ -60,35 +61,39 @@ const nav = [
           ))}
         </nav>
 
-        <button class='lamp-toggle' type='button' data-lamp-toggle>
-          <svg
-            class='lamp-icon icon-moon'
-            viewBox='0 0 24 24'
-            fill='none'
-            stroke='currentColor'
-            stroke-width='1.8'
-            stroke-linecap='round'
-            stroke-linejoin='round'
-            aria-hidden='true'
-          >
-            <path d='M20.5 14.2A8.7 8.7 0 0 1 9.8 3.5 8.8 8.8 0 1 0 20.5 14.2Z'></path>
-          </svg>
-          <svg
-            class='lamp-icon icon-sun'
-            viewBox='0 0 24 24'
-            fill='none'
-            stroke='currentColor'
-            stroke-width='1.8'
-            stroke-linecap='round'
-            stroke-linejoin='round'
-            aria-hidden='true'
-          >
-            <circle cx='12' cy='12' r='4'></circle>
-            <path d='M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2 12h2.2M19.8 12H22M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56'></path>
-          </svg>
-          <span class='lamp-off'>关灯</span>
-          <span class='lamp-on'>开灯</span>
-        </button>
+        <div class='head-actions'>
+          <SearchDialog />
+
+          <button class='lamp-toggle' type='button' data-lamp-toggle>
+            <svg
+              class='lamp-icon icon-moon'
+              viewBox='0 0 24 24'
+              fill='none'
+              stroke='currentColor'
+              stroke-width='1.8'
+              stroke-linecap='round'
+              stroke-linejoin='round'
+              aria-hidden='true'
+            >
+              <path d='M20.5 14.2A8.7 8.7 0 0 1 9.8 3.5 8.8 8.8 0 1 0 20.5 14.2Z'></path>
+            </svg>
+            <svg
+              class='lamp-icon icon-sun'
+              viewBox='0 0 24 24'
+              fill='none'
+              stroke='currentColor'
+              stroke-width='1.8'
+              stroke-linecap='round'
+              stroke-linejoin='round'
+              aria-hidden='true'
+            >
+              <circle cx='12' cy='12' r='4'></circle>
+              <path d='M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2 12h2.2M19.8 12H22M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56'></path>
+            </svg>
+            <span class='lamp-off'>关灯</span>
+            <span class='lamp-on'>开灯</span>
+          </button>
+        </div>
       </header>
 
       <main class='home-main' data-frame-main>
