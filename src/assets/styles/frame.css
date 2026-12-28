@@ -1150,6 +1150,10 @@ html.dark:has(.home-stage) {
     color 0.35s ease;
 }
 
+.note-prose :not(pre) > code {
+  overflow-wrap: anywhere;
+}
+
 .note-prose pre {
   margin: 1.5em 0 0;
   padding: 18px 20px;
