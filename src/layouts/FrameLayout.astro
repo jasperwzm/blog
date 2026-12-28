@@ -34,6 +34,28 @@ const nav = [
   <div class='home-stage' id='top'>
     <div class='home-frame'>
       <header class='site-head'>
+        <button
+          class='menu-toggle'
+          type='button'
+          data-menu-toggle
+          aria-label='打开导航菜单'
+          aria-haspopup='dialog'
+          aria-controls='nav-drawer'
+          aria-expanded='false'
+        >
+          <svg
+            viewBox='0 0 24 24'
+            fill='none'
+            stroke='currentColor'
+            stroke-width='1.9'
+            stroke-linecap='round'
+            stroke-linejoin='round'
+            aria-hidden='true'
+          >
+            <path d='M4 7h16M4 12h16M4 17h16'></path>
+          </svg>
+        </button>
+
         <a class='brand' href={href('/')} aria-label='Jasper 的秘密小屋，回到首页'>
           <svg
             class='brand-mark'
@@ -98,6 +120,40 @@ const nav = [
         </div>
       </header>
 
+      <dialog class='nav-drawer' id='nav-drawer' data-nav-drawer aria-labelledby='nav-drawer-title'>
+        <div class='nav-drawer-head'>
+          <p class='nav-drawer-title' id='nav-drawer-title'>
+            去哪儿看看？
+          </p>
+          <button class='nav-drawer-close' type='button' data-nav-drawer-close aria-label='关闭导航菜单'>
+            <svg
+              viewBox='0 0 24 24'
+              fill='none'
+              stroke='currentColor'
+              stroke-width='1.9'
+              stroke-linecap='round'
+              stroke-linejoin='round'
+              aria-hidden='true'
+            >
+              <path d='M6 6l12 12M18 6 6 18'></path>
+            </svg>
+          </button>
+        </div>
+        <nav class='nav-drawer-nav' aria-label='移动端主导航'>
+          {nav.map((item, index) => (
+            <a class='drawer-link' href={item.href} aria-current={item.active ? 'page' : undefined}>
+              <span class='drawer-link-index' aria-hidden='true'>
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <span class='drawer-link-label'>{item.label}</span>
+            </a>
+          ))}
+        </nav>
+        <p class='nav-drawer-foot' aria-hidden='true'>
+          分享学习，记录生活
+        </p>
+      </dialog>
+
       <main class='home-main' data-frame-main>
         <div class='main-inner'>
           <slot />
@@ -132,6 +188,36 @@ const nav = [
       const lampToggle = document.querySelector<HTMLButtonElement>('[data-lamp-toggle]');
       const frameMain = document.querySelector<HTMLElement>('[data-frame-main]');
       const toTop = document.querySelector<HTMLAnchorElement>('[data-to-top]');
+      const menuToggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+      const navDrawer = document.querySelector<HTMLDialogElement>('[data-nav-drawer]');
+      const navDrawerClose = document.querySelector<HTMLButtonElement>('[data-nav-drawer-close]');
+
+      menuToggle?.addEventListener('click', () => {
+        if (!navDrawer || navDrawer.open) return;
+        navDrawer.showModal();
+        menuToggle.setAttribute('aria-expanded', 'true');
+      });
+
+      navDrawer?.addEventListener('close', () => {
+        menuToggle?.setAttribute('aria-expanded', 'false');
+      });
+
+      navDrawerClose?.addEventListener('click', () => navDrawer?.close());
+
+      navDrawer?.addEventListener('click', event => {
+        const target = event.target as Element;
+        if (target.closest('a')) {
+          navDrawer.close();
+          return;
+        }
+        if (target !== navDrawer) return;
+
+        const rect = navDrawer.getBoundingClientRect();
+        const { clientX, clientY } = event as MouseEvent;
+        if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) {
+          navDrawer.close();
+        }
+      });
 
       lampToggle?.addEventListener('click', () => {
         const isDark = !root.classList.contains('dark');
