@@ -12,14 +12,6 @@
 }
 
 @font-face {
-  font-family: 'Instrument Serif';
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url('../fonts/instrument-serif-400-italic-latin.woff2') format('woff2');
-}
-
-@font-face {
   font-family: 'Noto Serif SC';
   font-style: normal;
   font-weight: 700;
@@ -49,7 +41,9 @@ html.dark:has(.home-stage) {
 }
 
 .home-stage {
-  --home-sans: 'Inter Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --home-sans:
+    system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+    'Noto Sans SC', sans-serif;
   --home-serif: 'Noto Serif SC', 'Songti SC', 'STSong', 'Source Han Serif SC', 'SimSun', serif;
   --home-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
 
@@ -66,10 +60,6 @@ html.dark:has(.home-stage) {
   --hover-wash: rgb(30 36 30 / 6%);
   --control-line: #b8ae9b;
   --control-hover: #f1e7d6;
-  --button-bg: #bf3f1f;
-  --button-fg: #fffaf0;
-  --button-bg-hover: #a8371a;
-  --button-shadow: rgb(132 45 18 / 38%);
   --focus: #a8371a;
   --select-bg: #f2c6ae;
   --select-fg: #1e241e;
@@ -107,10 +97,6 @@ html.dark:has(.home-stage) {
   --hover-wash: rgb(242 234 216 / 7%);
   --control-line: #526055;
   --control-hover: #223027;
-  --button-bg: #ff8b62;
-  --button-fg: #132019;
-  --button-bg-hover: #ffa07f;
-  --button-shadow: rgb(0 0 0 / 50%);
   --focus: #ffb199;
   --select-bg: #6d3b2a;
   --select-fg: #fff4e3;
@@ -340,42 +326,7 @@ html.dark:has(.home-stage) {
   padding-block: clamp(12px, 2vh, 28px);
 }
 
-/* ---- 按钮与链接 ---- */
-.button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  min-height: 48px;
-  padding: 0 23px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background: var(--button-bg);
-  box-shadow: 0 12px 24px -14px var(--button-shadow);
-  color: var(--button-fg);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: 0.05em;
-  text-decoration: none;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color 0.22s ease,
-    color 0.22s ease,
-    transform 0.22s ease,
-    box-shadow 0.22s ease;
-}
-
-.button svg {
-  width: 18px;
-  height: 18px;
-  transition: transform 0.22s ease;
-}
-
-.button:active {
-  transform: translateY(1px) scale(0.985);
-}
-
+/* ---- 链接 ---- */
 .text-link {
   display: inline-flex;
   align-items: center;
@@ -970,16 +921,6 @@ html.dark:has(.home-stage) {
   .lamp-toggle:hover {
     border-color: var(--ink-soft);
     background: var(--control-hover);
-  }
-
-  .button:hover {
-    background: var(--button-bg-hover);
-    box-shadow: 0 16px 26px -14px var(--button-shadow);
-    transform: translateY(-2px);
-  }
-
-  .button:hover svg {
-    transform: translateY(2px);
   }
 
   .text-link:hover {

@@ -5,3 +5,5 @@ node_modules
 # 不要让 prettier 触碰锁文件与本地仓库
 pnpm-lock.yaml
 .pnpm-store
+# git 钩子脚本不归 prettier 管
+.husky

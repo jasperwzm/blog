@@ -3,9 +3,6 @@ import '~/assets/styles/tailwind.css';
 
 import { I18N } from '~/utils/config';
 
-import notoSerifBold from '~/assets/fonts/noto-serif-sc-900-subset.woff2';
-import instrumentSerif from '~/assets/fonts/instrument-serif-400-latin.woff2';
-
 import { ClientRouter } from 'astro:transitions';
 
 import CommonMeta from '~/components/common/CommonMeta.astro';
@@ -32,9 +29,6 @@ const { language, textDirection } = I18N;
     <ClientRouter />
     <CommonMeta />
     <Favicons />
-    <!-- 关键字体预加载：标题/品牌字，减少首屏文字的字体交换抖动 -->
-    <link rel='preload' href={notoSerifBold} as='font' type='font/woff2' crossorigin />
-    <link rel='preload' href={instrumentSerif} as='font' type='font/woff2' crossorigin />
     <CustomStyles />
     <ApplyColorMode />
     <Metadata {...metadata} />
@@ -44,11 +38,5 @@ const { language, textDirection } = I18N;
 
   <body class='antialiased text-default bg-page tracking-tight'>
     <slot />
-
-    <style is:global>
-      img {
-        content-visibility: auto;
-      }
-    </style>
   </body>
 </html>

@@ -21,6 +21,41 @@
 - 格式化：`pnpm format`（或对单个文件 `npx prettier --write <file>`）
 - Lint：`pnpm lint:eslint`
 
+## 提交规范（Conventional Commits）
+
+提交信息由 husky 钩子（`.husky/commit-msg`）+ commitlint 强制校验，不合规的提交会被直接拒绝；规则定义在 `commitlint.config.mjs`。
+
+格式：`type(scope): subject`（scope 可选，如 `frame`、`post`、`deps`）
+
+| type       | 用法                                                                   |
+| ---------- | ---------------------------------------------------------------------- |
+| `feat`     | 新功能、新页面、新内容                                                 |
+| `fix`      | 修复 bug                                                               |
+| `perf`     | 性能优化                                                               |
+| `refactor` | 重构（不改行为、不修 bug）                                             |
+| `docs`     | 文档（AGENTS.md、说明文字）                                            |
+| `style`    | 代码格式（prettier/eslint，不改逻辑；**页面样式改动用 `feat`/`fix`**） |
+| `chore`    | 杂务：依赖、配置、日常维护                                             |
+| `build`    | 构建系统变更                                                           |
+| `ci`       | CI/CD（如 `deploy.yml`）                                               |
+| `test`     | 测试                                                                   |
+| `revert`   | 回滚提交                                                               |
+
+约束：
+
+- header（首行）不超过 100 字符；subject 结尾不加句号
+- subject 用中文完全可以
+- 合并提交（`Merge ...`）自动放行
+
+示例：
+
+- `feat: 新增关于页`
+- `fix(frame): 修复开灯状态换页后失效`
+- `perf: 预加载标题字体`
+- `chore(deps): 升级 astro 到 7.5.3`
+
+新克隆的仓库执行一次 `pnpm install`（`prepare` 脚本运行 husky）后钩子即生效。
+
 ## 设计约定（改布局/脚本前必读）
 
 1. **方框外壳**：所有页面共享 `src/layouts/FrameLayout.astro`（页头导航、开关灯、页脚）与外层方框。内容在方框内部滚动：`.home-main` 是唯一滚动容器（`overflow-x: clip; overflow-y: auto`），方框永远完整保留在视口内。
@@ -29,7 +64,7 @@
 4. **页面脚本与 ClientRouter**：`Layout.astro` 启用了 `<ClientRouter />`（多页瞬时切换，整页无刷新）。模块 `<script>` 只在首次加载执行一次：绑定**换页后新节点**的事件必须包在 `document.addEventListener('astro:page-load', ...)` 里（FrameLayout 的开关灯/回顶、文章页 TOC 滚动监听都是这个模式）；换页后恢复 `localStorage` 主题用 `astro:after-swap`。新写脚本请沿用这两个事件，否则换页后会失效。
 5. **样式分层**：全站共享样式与设计 token（`--wall/--paper/--ink/--accent` 等，`.dark` 下整体切换）在 `src/assets/styles/frame.css`；首页专属样式写在 `src/pages/index.astro` 的 `<style is:global>`；Tailwind 工具类可用但保持克制。
 6. **代码高亮**：Markdown 代码块用 Astro 内置 Shiki，无需配置。
-7. **字体**：自托管子集在 `src/assets/fonts/`（共约 50KB），标题字与品牌字已在 `Layout.astro` 预加载；新增字体沿用 `@font-face` + `<link rel="preload">` 的方式。
+7. **字体**：正文使用系统无衬线字体栈（不引入 Inter）；自托管子集在 `src/assets/fonts/`（共约 35KB），用 `@font-face` 声明。不要给字体加 `<link rel="preload">`，避免抢占首屏 CSS 带宽；如确需 preload，先做慢网对比测试。
 
 ## 重要文件和目录
 
@@ -37,7 +72,7 @@
 - `src/content.config.ts`：文章集合 schema（`category` 枚举：`学习笔记` / `生活随笔`）
 - `src/content/post/`：Markdown 文章（文件名即 URL slug，小写连字符）
 - `src/layouts/FrameLayout.astro`：方框外壳、导航当前页高亮、开关灯与回顶脚本
-- `src/layouts/Layout.astro`：`<head>`（ClientRouter、字体预加载、主题初始化、SEO 组件）
+- `src/layouts/Layout.astro`：`<head>`（ClientRouter、主题初始化、SEO 组件）
 - `src/assets/styles/frame.css`：全站共享样式（方框、框内滚动、列表、正文排版、文章 TOC、关于页）
 - `src/utils/links.ts`：`BASE` 与 `href()` 链接前缀
 - `src/utils/taxonomy.ts`：分类体系（学习笔记/study、生活随笔/life）与归档链接

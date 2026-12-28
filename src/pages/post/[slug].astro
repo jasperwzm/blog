@@ -93,7 +93,12 @@ const metadata = {
 
   <script>
     // ClientRouter 下模块脚本只执行一次，滚动监听需在每次换页后重建。
+    let tocObserver: IntersectionObserver | undefined;
+
     document.addEventListener('astro:page-load', () => {
+      tocObserver?.disconnect();
+      tocObserver = undefined;
+
       const main = document.querySelector<HTMLElement>('[data-frame-main]');
       const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.toc-link'));
       const targets = links
@@ -104,7 +109,7 @@ const metadata = {
         .filter((el): el is HTMLElement => el !== null);
 
       if (main && targets.length > 0) {
-        const observer = new IntersectionObserver(
+        tocObserver = new IntersectionObserver(
           entries => {
             for (const entry of entries) {
               if (!entry.isIntersecting) continue;
@@ -114,7 +119,7 @@ const metadata = {
           },
           { root: main, rootMargin: '-4% 0px -78% 0px' }
         );
-        targets.forEach(target => observer.observe(target));
+        targets.forEach(target => tocObserver?.observe(target));
       }
     });
   </script>
