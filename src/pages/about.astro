@@ -1,11 +1,21 @@
 ---
 import FrameLayout from '~/layouts/FrameLayout.astro';
+import JsonLd from '~/components/common/JsonLd.astro';
 import { href } from '~/utils/links';
+import { buildPerson } from '~/utils/structured-data';
 
 const metadata = {
   title: '关于',
   description: '关于 Jasper 和这间秘密小屋。',
 };
+
+const person = buildPerson({
+  name: 'Jasper',
+  jobTitle: '软件工程师',
+  path: '/about',
+  description: metadata.description,
+  sameAs: ['https://github.com/jasperwzm'],
+});
 
 const skills = ['TypeScript', 'JavaScript', 'Node.js', 'Astro', 'React', 'Git', 'MySQL', 'Linux'];
 
@@ -38,6 +48,8 @@ const timeline = [
 ---
 
 <FrameLayout metadata={metadata}>
+  <JsonLd data={person} />
+
   <header class='page-head'>
     <h1 class='page-title'>关于</h1>
   </header>

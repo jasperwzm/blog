@@ -1,0 +1,49 @@
+---
+import FrameLayout from '~/layouts/FrameLayout.astro';
+import { href } from '~/utils/links';
+
+const metadata = {
+  title: '页面走丢了',
+  description: '这扇门后面什么也没有，回到小屋或去看看手记吧。',
+  robots: { index: false, follow: true },
+};
+---
+
+<FrameLayout metadata={metadata}>
+  <section class='not-found' aria-labelledby='not-found-title'>
+    <svg
+      class='not-found-art'
+      viewBox='0 0 120 96'
+      fill='none'
+      stroke='currentColor'
+      stroke-width='2'
+      stroke-linecap='round'
+      stroke-linejoin='round'
+      aria-hidden='true'
+    >
+      <path d='M18 84h84'></path>
+      <path d='M37 84V37l23-17 23 17v47'></path>
+      <path d='M48 84V59h24v25'></path>
+      <path d='M60 48v5'></path>
+      <circle cx='60' cy='44' r='1.5' fill='currentColor' stroke='none'></circle>
+      <path d='M84 33c4-5 10-7 17-6' stroke-dasharray='2 6'></path>
+      <path d='M20 47c4-4 9-5 14-4' stroke-dasharray='2 6'></path>
+    </svg>
+
+    <p class='not-found-code' aria-hidden='true'>
+      404
+    </p>
+    <h1 class='page-title' id='not-found-title'>
+      这扇门后面什么也没有
+    </h1>
+    <p class='page-lead'>页面可能被挪了位置、删掉了，或者地址写错了一点点。不如先回小屋坐坐，或者去翻翻手记。</p>
+    <div class='not-found-actions'>
+      <a class='button-link button-link-primary' href={href('/')}>
+        回到小屋
+      </a>
+      <a class='button-link' href={href('/post')}>
+        去看手记
+      </a>
+    </div>
+  </section>
+</FrameLayout>

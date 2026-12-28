@@ -1,8 +1,13 @@
 ---
 import { getCollection, render } from 'astro:content';
+import { getImage } from 'astro:assets';
 
+import defaultImage from '~/assets/images/default.png';
 import FrameLayout from '~/layouts/FrameLayout.astro';
+import JsonLd from '~/components/common/JsonLd.astro';
 import { href } from '~/utils/links';
+import { markdownToPlainText } from '~/utils/reading';
+import { absoluteAssetUrl, buildBlogPosting, buildBreadcrumbList } from '~/utils/structured-data';
 import { categoryByName, categoryHref, formatDate, tagHref } from '~/utils/taxonomy';
 
 export async function getStaticPaths() {
@@ -15,18 +20,46 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
-const { title, publishDate, updateDate, category, tags, excerpt } = entry.data;
+const { title, publishDate, updateDate, category, tags, excerpt, author } = entry.data;
 
+const plainBody = markdownToPlainText(entry.body ?? '');
+const description = excerpt ?? plainBody.slice(0, 120);
 const cat = categoryByName(category);
 const toc = headings.filter(heading => heading.depth === 2 || heading.depth === 3);
 
+const shareImage = await getImage({ src: defaultImage, width: 1200, height: 628 });
+const postPath = `/post/${entry.id}`;
+const categoryPath = `/category/${cat?.slug ?? encodeURIComponent(category)}`;
+
+const structuredData = [
+  buildBlogPosting({
+    title,
+    description,
+    path: postPath,
+    datePublished: publishDate,
+    dateModified: updateDate,
+    author,
+    image: absoluteAssetUrl(shareImage.src),
+    section: category,
+    keywords: tags,
+  }),
+  buildBreadcrumbList([
+    { name: '首页', path: '/' },
+    { name: '手记', path: '/post' },
+    { name: cat?.name ?? category, path: categoryPath },
+    { name: title, path: postPath },
+  ]),
+];
+
 const metadata = {
   title,
-  description: excerpt,
+  description,
 };
 ---
 
 <FrameLayout metadata={metadata}>
+  <JsonLd data={structuredData} />
+
   <a class='text-link back-link' href={href('/post')}>
     <svg
       viewBox='0 0 24 24'

@@ -923,6 +923,18 @@ html.dark:has(.home-stage) {
     background: var(--control-hover);
   }
 
+  .button-link:hover {
+    border-color: var(--accent);
+    background: var(--hover-wash);
+    color: var(--accent);
+  }
+
+  .button-link-primary:hover {
+    border-color: var(--accent-bright);
+    background: var(--accent-bright);
+    color: var(--paper);
+  }
+
   .text-link:hover {
     color: var(--accent);
     text-decoration-color: var(--accent);
@@ -1103,4 +1115,69 @@ html.dark:has(.home-stage) {
   .home-main {
     scroll-behavior: auto;
   }
+}
+
+/* ---- 404 页面 ---- */
+.not-found {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  max-width: 40em;
+  padding-block: clamp(24px, 7vh, 84px);
+}
+
+.not-found-art {
+  width: 96px;
+  height: auto;
+  margin-bottom: clamp(10px, 1.6vh, 16px);
+  color: var(--accent);
+  transition: color 0.35s ease;
+}
+
+.not-found-code {
+  margin: 0 0 4px;
+  color: var(--accent);
+  font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  font-size: 19px;
+  font-style: italic;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  transition: color 0.35s ease;
+}
+
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  margin-top: clamp(20px, 3vh, 30px);
+}
+
+.button-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 21px;
+  border: 1px solid var(--control-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.button-link-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--paper);
 }

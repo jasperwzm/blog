@@ -1,0 +1,15 @@
+---
+import { buildJsonLdGraph, serializeJsonLd } from '~/utils/structured-data';
+import type { JsonLd as JsonLdNode } from '~/utils/structured-data';
+
+export interface Props {
+  data: JsonLdNode | JsonLdNode[];
+}
+
+const { data } = Astro.props;
+const payload = Array.isArray(data) ? buildJsonLdGraph(data) : data;
+const withContext = Array.isArray(data) ? payload : { '@context': 'https://schema.org', ...payload };
+const json = serializeJsonLd(withContext);
+---
+
+<script is:inline type='application/ld+json' set:html={json}></script>
