@@ -24,10 +24,10 @@ export interface GiscusConfig {
  * 任一必填项为空时，全站不渲染评论区，也不加载 giscus.app 脚本。
  */
 export const GISCUS_CONFIG: GiscusConfig = {
-  repo: '',
-  repoId: '',
-  category: 'General',
-  categoryId: '',
+  repo: 'jasperwzm/blog',
+  repoId: 'R_kgDOLEn4zQ',
+  category: 'Announcements',
+  categoryId: 'DIC_kwDOLEn4zc4DOmFG',
   mapping: 'specific',
   strict: false,
   reactionsEnabled: true,
