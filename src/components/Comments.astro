@@ -1,0 +1,131 @@
+---
+import { GISCUS_CONFIG, isGiscusConfigured } from '~/config/comments';
+
+interface Props {
+  heading?: string;
+  headingId?: string;
+  note?: string;
+  class?: string;
+}
+
+const {
+  heading = '评论',
+  headingId = 'comments-title',
+  note = '评论由 GitHub Discussions 提供，登录 GitHub 账号后即可发言。',
+  class: className,
+} = Astro.props;
+
+const configured = isGiscusConfigured();
+const term = Astro.url.pathname.replace(/\/+$/, '') || '/';
+---
+
+{configured && (
+  <section class:list={['comments', className]} data-comments aria-labelledby={headingId}>
+    <header class='comments-head'>
+      <h2 class='comments-title' id={headingId}>
+        {heading}
+      </h2>
+      <p class='comments-note'>{note}</p>
+    </header>
+    <div
+      class='giscus'
+      data-giscus
+      data-repo={GISCUS_CONFIG.repo}
+      data-repo-id={GISCUS_CONFIG.repoId}
+      data-category={GISCUS_CONFIG.category}
+      data-category-id={GISCUS_CONFIG.categoryId}
+      data-mapping={GISCUS_CONFIG.mapping}
+      data-term={term}
+      data-strict={GISCUS_CONFIG.strict ? '1' : '0'}
+      data-reactions-enabled={GISCUS_CONFIG.reactionsEnabled ? '1' : '0'}
+      data-input-position={GISCUS_CONFIG.inputPosition}
+      data-lang={GISCUS_CONFIG.lang}
+    >
+      <p class='comments-placeholder'>评论区加载中…</p>
+    </div>
+  </section>
+)}
+
+<script>
+  let commentsObserver: IntersectionObserver | undefined;
+
+  const getGiscusTheme = (): 'light' | 'dark' =>
+    document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+
+  const loadGiscus = (container: HTMLElement) => {
+    if (container.dataset.giscusLoaded === 'true') return;
+    container.dataset.giscusLoaded = 'true';
+
+    const script = document.createElement('script');
+    script.src = 'https://giscus.app/client.js';
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    script.dataset.giscusLoader = 'true';
+    script.dataset.repo = container.dataset.repo ?? '';
+    script.dataset.repoId = container.dataset.repoId ?? '';
+    script.dataset.category = container.dataset.category ?? '';
+    script.dataset.categoryId = container.dataset.categoryId ?? '';
+    script.dataset.mapping = container.dataset.mapping ?? 'specific';
+    if (container.dataset.term) script.dataset.term = container.dataset.term;
+    script.dataset.strict = container.dataset.strict ?? '0';
+    script.dataset.reactionsEnabled = container.dataset.reactionsEnabled ?? '1';
+    script.dataset.emitMetadata = '0';
+    script.dataset.inputPosition = container.dataset.inputPosition ?? 'top';
+    script.dataset.theme = getGiscusTheme();
+    script.dataset.lang = container.dataset.lang ?? 'zh-CN';
+    script.dataset.loading = 'lazy';
+
+    script.addEventListener('error', () => {
+      if (container.querySelector('iframe.giscus-frame')) return;
+      container.replaceChildren();
+      const fallback = document.createElement('p');
+      fallback.className = 'comments-unavailable';
+      fallback.textContent = '评论加载失败，请稍后刷新重试。';
+      container.append(fallback);
+    });
+
+    container.append(script);
+  };
+
+  const setupComments = () => {
+    commentsObserver?.disconnect();
+    commentsObserver = undefined;
+
+    const container = document.querySelector<HTMLElement>('[data-giscus]');
+    if (!container) return;
+
+    if (!('IntersectionObserver' in window)) {
+      loadGiscus(container);
+      return;
+    }
+
+    const root = document.querySelector<HTMLElement>('[data-frame-main]');
+    commentsObserver = new IntersectionObserver(
+      entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return;
+        commentsObserver?.disconnect();
+        commentsObserver = undefined;
+        loadGiscus(container);
+      },
+      { root, rootMargin: '320px 0px', threshold: 0.01 }
+    );
+    commentsObserver.observe(container);
+  };
+
+  const syncGiscusTheme = () => {
+    const theme = getGiscusTheme();
+    const loader = document.querySelector<HTMLScriptElement>('script[data-giscus-loader]');
+    if (loader) loader.dataset.theme = theme;
+
+    const iframe = document.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
+    if (!iframe?.contentWindow || !iframe.src.startsWith('https://giscus.app/')) return;
+    iframe.contentWindow.postMessage({ giscus: { setConfig: { theme } } }, 'https://giscus.app');
+  };
+
+  document.addEventListener('astro:page-load', setupComments);
+  document.addEventListener('astro:before-swap', () => {
+    commentsObserver?.disconnect();
+    commentsObserver = undefined;
+  });
+  document.addEventListener('theme-change', syncGiscusTheme);
+</script>

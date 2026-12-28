@@ -1,0 +1,27 @@
+---
+import Comments from '~/components/Comments.astro';
+import FrameLayout from '~/layouts/FrameLayout.astro';
+import { isGiscusConfigured } from '~/config/comments';
+
+const metadata = {
+  title: '留言板',
+  description: '路过的话，在 Jasper 的秘密小屋留句话再走。',
+};
+
+const configured = isGiscusConfigured();
+---
+
+<FrameLayout metadata={metadata}>
+  <header class='page-head'>
+    <h1 class='page-title'>留言板</h1>
+    <p class='page-lead'>路过的话，留句话再走。说说你最近在忙什么，或者只是打个招呼。</p>
+  </header>
+
+  <Comments
+    heading='留言'
+    headingId='guestbook-comments-title'
+    note='留言由 GitHub Discussions 提供，登录 GitHub 账号后即可发言。'
+  />
+
+  {!configured && <p class='empty-note'>留言板还在布置中，稍后再来坐坐吧。</p>}
+</FrameLayout>

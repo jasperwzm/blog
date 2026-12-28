@@ -1323,6 +1323,59 @@ html.dark:has(.home-stage) {
   transition: color 0.35s ease;
 }
 
+/* ---- 评论与留言板 ---- */
+.post-comments {
+  margin-top: clamp(28px, 4vh, 42px);
+}
+
+.comments {
+  max-width: 42em;
+}
+
+.comments-head {
+  margin-bottom: clamp(12px, 1.6vh, 16px);
+}
+
+.comments-title {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--home-serif);
+  font-size: clamp(1.3rem, 1.8vw, 1.55rem);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  transition: color 0.35s ease;
+}
+
+.comments-note {
+  margin: 6px 0 0;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  line-height: 1.75;
+  letter-spacing: 0.01em;
+  transition: color 0.35s ease;
+}
+
+.giscus {
+  min-height: 120px;
+}
+
+.giscus iframe {
+  width: 100%;
+  border: 0;
+}
+
+.comments-placeholder,
+.comments-unavailable {
+  margin: 0;
+  padding: 14px 0;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  line-height: 1.75;
+  letter-spacing: 0.02em;
+  transition: color 0.35s ease;
+}
+
 .visually-hidden {
   position: absolute !important;
   width: 1px !important;

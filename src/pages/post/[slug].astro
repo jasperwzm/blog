@@ -4,6 +4,7 @@ import { getImage } from 'astro:assets';
 
 import defaultImage from '~/assets/images/default.png';
 import FrameLayout from '~/layouts/FrameLayout.astro';
+import Comments from '~/components/Comments.astro';
 import JsonLd from '~/components/common/JsonLd.astro';
 import { href } from '~/utils/links';
 import { getAdjacentPosts, getPublishedPosts } from '~/utils/posts';
@@ -21,7 +22,7 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
-const { title, publishDate, updateDate, category, tags, excerpt, author } = entry.data;
+const { title, publishDate, updateDate, category, tags, excerpt, author, comments } = entry.data;
 
 const plainBody = markdownToPlainText(entry.body ?? '');
 const description = excerpt ?? plainBody.slice(0, 120);
@@ -140,6 +141,15 @@ const metadata = {
           <span class='post-pager-spacer' aria-hidden='true'></span>
         )}
       </nav>
+
+      {comments && (
+        <Comments
+          class='post-comments'
+          heading='评论'
+          headingId='post-comments-title'
+          note='欢迎留下你的想法，讨论由 GitHub Discussions 提供，登录 GitHub 账号后即可发言。'
+        />
+      )}
 
       <p class='visually-hidden' role='status' aria-live='polite' data-copy-announcer></p>
     </article>

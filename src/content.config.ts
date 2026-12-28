@@ -13,6 +13,7 @@ const post = defineCollection({
     category: z.enum(['学习笔记', '生活随笔']),
     tags: z.array(z.string()).default([]),
     author: z.string().default('Jasper'),
+    comments: z.boolean().default(true),
   }),
 });
 
